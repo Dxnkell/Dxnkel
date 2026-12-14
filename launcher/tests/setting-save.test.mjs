@@ -4,7 +4,7 @@ import { createContext, Script } from 'node:vm'
 import test from 'node:test'
 import ts from 'typescript'
 import { segmentedTitleControls, titleSwitchOff } from '../src/controls.ts'
-import { vendor } from '../src/runtimePlan.ts'
+import { dlssFrameGenerationLimit, vendor } from '../src/runtimePlan.ts'
 
 // Evaluate the real handlers from main.ts without booting Tauri (same pattern as rollback.test.mjs).
 const src = ts.createSourceFile('main.ts', readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8'), ts.ScriptTarget.Latest)
@@ -29,7 +29,7 @@ function launcher(hardware, saved) {
       ['hdr', { label: 'HDR' }], ['display_mode', { label: 'Display mode' }], ['texture_detail', { label: 'Texture detail' }],
     ]),
     segmentedTitleControls, titleSwitchOff, t: text => text, flashes: [],
-    vendor, hardware,
+    vendor, dlssFrameGenerationLimit, hardware, config: { launch: { useMfgUnlocker: false } },
     flushSettingWrites(message) {
       state.flashes.push(message)
       state.batch = { ...state.pendingSettingWrites }
@@ -165,6 +165,23 @@ test('Auto preserves the multiplier on NVIDIA and unknown GPUs, and valid choice
     app.saveTitleSetting('frame_generator', generator)
     assert.equal(app.settingValue('frame_generation'), amount)
     assert.deepEqual(app.batch, { frame_generator: generator })
+  }
+})
+
+test('choosing DLSS keeps only the multipliers the GeForce generation supports', () => {
+  const rtx40 = { vendorId: 0x10de, gpu: 'NVIDIA GeForce RTX 4070' }
+  const rtx30 = { vendorId: 0x10de, gpu: 'NVIDIA GeForce RTX 3070' }
+  const rtx50 = { vendorId: 0x10de, gpu: 'NVIDIA GeForce RTX 5070' }
+  for (const [gpu, before, after, batch] of [
+    [rtx40, '4x', '2x', { frame_generator: 'dlss', frame_generation: '2x' }],
+    [rtx40, '2x', '2x', { frame_generator: 'dlss' }],
+    [rtx30, '2x', 'default', { frame_generator: 'dlss', frame_generation: 'default' }],
+    [rtx50, '4x', '4x', { frame_generator: 'dlss' }],
+  ]) {
+    const app = launcher(gpu, { frame_generator: 'fsr', frame_generation: before })
+    app.saveTitleSetting('frame_generator', 'dlss')
+    assert.equal(app.settingValue('frame_generation'), after, gpu.gpu + ' ' + before)
+    assert.deepEqual(app.batch, batch, gpu.gpu + ' ' + before)
   }
 })
 

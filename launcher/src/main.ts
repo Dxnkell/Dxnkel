@@ -1,4 +1,4 @@
-import { runtimePlan, vendor } from './runtimePlan'
+import { dlssFrameGenerationLimit, runtimePlan, vendor } from './runtimePlan'
 import { updateFrameMetrics } from './frameMetrics'
 import { renderMods, type ModChange, type ModList } from './mods'
 import { ShaderStats } from './shaderStats'
@@ -277,6 +277,13 @@ function frameGenerationOptions(): SegmentedOption[] {
   const gen = settingValue('frame_generator')
   const xessNonIntel = gen === 'xess' && !isIntelGpu()
   const fsrOnly2x = gen === 'fsr' || (!isNvidiaGpu() && gen === 'default')
+  if (gen === 'dlss' || (isNvidiaGpu() && gen === 'default')) {
+    // DLSS: only the multipliers this GeForce generation supports.
+    return segmentedTitleControls.frame_generation.map(opt => {
+      const reason = opt.value === 'default' ? undefined : dlssFrameGenerationLimit(hardware, opt.value, config.launch.useMfgUnlocker)
+      return reason ? { ...opt, disabled: true, title: reason } : opt
+    })
+  }
   if (!xessNonIntel && !fsrOnly2x) return segmentedTitleControls.frame_generation
   const reason = fsrOnly2x
     ? 'FSR Frame Generation supports 2× only.'
@@ -718,9 +725,13 @@ function saveTitleSetting(key: string, nextValue: string, label?: string, deboun
   // An unidentified GPU may still support DLSS. Preserve its multiplier on Auto.
   if (key === 'frame_generator' && (nextValue !== 'default' || vendor(hardware) !== 'unknown')) {
     const fg = settingValue('frame_generation')
-    if (frameGenerationOptions().some(opt => opt.value === fg && opt.disabled)) {
-      values.frame_generation = '2x'
-      pendingSettingWrites.frame_generation = '2x'
+    const options = frameGenerationOptions()
+    if (options.some(opt => opt.value === fg && opt.disabled)) {
+      // The highest multiplier still offered: 2×, else Off where DLSS cannot generate.
+      const fallback = options.some(opt => opt.value === '2x' && !opt.disabled) ? '2x' : 'default'
+      if (fallback === 'default') delete values.frame_generation
+      else values.frame_generation = fallback
+      pendingSettingWrites.frame_generation = fallback
     }
   }
 

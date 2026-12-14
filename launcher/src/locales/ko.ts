@@ -365,6 +365,8 @@ export default {
   "Extra mods folder": "추가 모드 폴더",
   "FPS cap": "FPS 제한",
   "FSR Frame Generation supports 2× only.": "FSR 프레임 생성은 2×만 지원합니다.",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "DLSS 프레임 생성에는 GeForce RTX 40 또는 50 GPU가 필요합니다.",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "DLSS 멀티 프레임 생성(3×/4×)에는 GeForce RTX 50 GPU가 필요합니다.",
   "FSR Quality + FSR FG 2×": "FSR 품질 + FSR FG 2×",
   "FSR upscaling and 2× frame generation.": "FSR 업스케일링과 2× 프레임 생성을 지원합니다.",
   "FSR upscaling and universal 2× frame generation for any Direct3D 12 GPU.": "모든 Direct3D 12 GPU에서 사용할 수 있는 FSR 업스케일링 및 범용 2× 프레임 생성입니다.",

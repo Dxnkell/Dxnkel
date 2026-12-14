@@ -31,3 +31,6 @@ Changes in Dxnkel relative to VODKA v0.7.1:
   launchers' settings definitions generated from the runtime's schema
   (launcher/src/generated/settings-schema.ts, the generated block in
   linux/launcher.py).
+- 2026-12-14: the launcher offers only the DLSS frame generation multipliers
+  the GeForce generation supports (launcher/src/runtimePlan.ts,
+  launcher/src/main.ts).

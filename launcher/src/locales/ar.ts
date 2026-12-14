@@ -320,6 +320,8 @@ export default {
   "Extra mods folder": "مجلد إضافي للتعديلات",
   "FPS cap": "الحد الأقصى لمعدل الإطارات",
   "FSR Frame Generation supports 2× only.": "تدعم تقنية FSR لتوليد الإطارات معدل 2× فقط.",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "تتطلب تقنية DLSS لتوليد الإطارات معالج رسومات GeForce RTX 40 أو 50.",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "تتطلب تقنية DLSS لتوليد الإطارات المتعددة (3×/4×) معالج رسومات GeForce RTX 50.",
   "FSR Quality + FSR FG 2×": "جودة FSR + توليد الإطارات FSR FG 2×",
   "FSR upscaling and 2× frame generation.": "رفع الدقة وتوليد الإطارات بمعدل 2× بتقنية FSR.",
   "Failed to start the game.": "تعذر تشغيل اللعبة.",
