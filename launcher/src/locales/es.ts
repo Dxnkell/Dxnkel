@@ -344,6 +344,8 @@ export default {
   "Experimental graphics": "Opciones gráficas experimentales",
   "FPS cap": "Límite de FPS",
   "FSR Frame Generation supports 2× only.": "La generación de fotogramas de FSR solo admite el modo 2×.",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "La generación de fotogramas de DLSS requiere una GPU GeForce RTX 40 o 50.",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "La generación de fotogramas múltiples de DLSS (3×/4×) requiere una GPU GeForce RTX 50.",
   "FSR Quality + FSR FG 2×": "FSR en Calidad + FSR FG 2×",
   "FSR upscaling and 2× frame generation.": "Reescalado FSR y generación de fotogramas 2×.",
   "Failed to start the game.": "No se pudo iniciar el juego.",

@@ -372,6 +372,8 @@ export default {
   "FPS cap": "影格率上限",
   "FSR 2× Frame Generation": "FSR 2× 影格生成",
   "FSR Frame Generation supports 2× only.": "FSR 影格生成僅支援 2×。",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "DLSS 影格生成需要 GeForce RTX 40 或 50 系列 GPU。",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "DLSS 多影格生成（3×/4×）需要 GeForce RTX 50 系列 GPU。",
   "FSR Quality": "FSR 畫質",
   "FSR Quality + FSR FG 2×": "FSR 畫質模式 + FSR 2× 影格生成",
   "FSR upscaling and 2× frame generation.": "FSR 超解析度和 2× 影格生成。",

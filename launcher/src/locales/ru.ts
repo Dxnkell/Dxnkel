@@ -380,6 +380,8 @@ export default {
   "Extra mods folder": "Дополнительная папка модов",
   "FPS cap": "Лимит FPS",
   "FSR Frame Generation supports 2× only.": "Генерация кадров FSR поддерживает только режим 2×.",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "Для генерации кадров DLSS нужна видеокарта GeForce RTX 40 или 50.",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "Для многокадровой генерации DLSS (3×/4×) нужна видеокарта GeForce RTX 50.",
   "FSR Quality + FSR FG 2×": "FSR «Качество» + генерация кадров FSR 2×",
   "FSR upscaling and 2× frame generation.": "Масштабирование FSR и генерация кадров 2×.",
   "FSR upscaling and universal 2× frame generation for any Direct3D 12 GPU.": "Масштабирование FSR и генерация кадров 2× на любой видеокарте с Direct3D 12.",

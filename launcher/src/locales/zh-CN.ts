@@ -360,6 +360,8 @@ export default {
   "Extra mods folder": "额外模组文件夹",
   "FPS cap": "帧率上限",
   "FSR Frame Generation supports 2× only.": "FSR 帧生成仅支持 2×。",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "DLSS 帧生成需要 GeForce RTX 40 或 50 系列 GPU。",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "DLSS 多帧生成（3×/4×）需要 GeForce RTX 50 系列 GPU。",
   "FSR Quality + FSR FG 2×": "FSR 质量模式 + FSR 2× 帧生成",
   "FSR upscaling and 2× frame generation.": "FSR 超分辨率和 2× 帧生成。",
   "FSR upscaling and universal 2× frame generation for any Direct3D 12 GPU.": "为支持 Direct3D 12 的显卡提供 FSR 超分辨率和通用 2× 帧生成。",

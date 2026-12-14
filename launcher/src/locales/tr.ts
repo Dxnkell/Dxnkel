@@ -320,6 +320,8 @@ export default {
   "Extra mods folder": "Ek mod klasörü",
   "FPS cap": "FPS sınırı",
   "FSR Frame Generation supports 2× only.": "FSR kare oluşturma yalnızca 2× modunu destekler.",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "DLSS kare oluşturma için GeForce RTX 40 veya 50 serisi bir GPU gerekir.",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "DLSS çoklu kare oluşturma (3×/4×) için GeForce RTX 50 serisi bir GPU gerekir.",
   "FSR Quality + FSR FG 2×": "FSR Kalite + FSR FG 2×",
   "FSR upscaling and 2× frame generation.": "FSR görüntü ölçekleme ve 2× kare oluşturma.",
   "Failed to start the game.": "Oyun başlatılamadı.",

@@ -400,6 +400,8 @@ export default {
   "Experimental. Off: the corners of the picture are not darkened (the final pass runs a little slower).": "Expérimental. Désactivé : les coins de l’image ne sont plus assombris. Le traitement final est alors légèrement plus lent.",
   "FPS cap": "Limite de FPS",
   "FSR Frame Generation supports 2× only.": "La génération d’images FSR prend uniquement en charge le mode 2×.",
+  "DLSS Frame Generation requires a GeForce RTX 40 or 50 GPU.": "La génération d’images DLSS nécessite un GPU GeForce RTX 40 ou 50.",
+  "DLSS Multi Frame Generation (3×/4×) requires a GeForce RTX 50 GPU.": "La génération d’images multiples DLSS (3×/4×) nécessite un GPU GeForce RTX 50.",
   "FSR Quality + FSR FG 2×": "FSR Qualité + Génération d’images FSR 2×",
   "FSR upscaling and 2× frame generation.": "Mise à l’échelle FSR et génération d’images 2×.",
   "FSR upscaling and universal 2× frame generation for any Direct3D 12 GPU.": "Mise à l’échelle FSR et génération d’images 2× universelle pour tout GPU Direct3D 12.",
