@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.2-dxnkel.1 - DXNKEL on the v0.7.2 base
+
+DXNKEL is a community fork of VODKA, maintained at [Dxnkell/dxnkel](https://github.com/Dxnkell/dxnkel). This release rebases the DXNKEL changes onto upstream VODKA v0.7.2. The launcher updater only accepts DXNKEL releases (`vX.Y.Z-dxnkel.N`) published by this fork; upstream and other prereleases are ignored.
+
+### Carried over from DXNKEL on v0.7.1
+- 90 and 120 FPS frame-rate profiles, with the title's 60 FPS cap honoured only when a higher target is configured.
+- Benchmark recorder (`LARP_BENCH_CSV`): per-second and per-frame CSV output with real/presented/generated FPS, frame times, GPU and CPU estimates, VRAM and shared-memory use, and the active frame generator. A companion `scripts/bench_summary.py` summarises runs. No in-game performance gain is claimed; the recorder exists to measure, not to assert.
+- Unified `dxnkel-config` settings schema shared by the Windows (Tauri) and Linux (Tk) launchers.
+- DXNKEL branding across the launchers, installer and NOTICE, while keeping the upstream `larp-*` crate names, `LARP_*` environment variables and VODKA build-identity for compatibility.
+
+### Integrated from upstream v0.7.2 (selected)
+- Runtime optimizations, each kept behind its own `LARP_*` switch (see the v0.7.2 section below).
+- Adaptive mip limits (`LARP_ADAPTIVE_MIP_LIMITS=1`, off by default).
+- Shader binding sidecar (`.cbvs`, `.srvs`, `.tsrvs`, `.tuavs`) recognition in the launchers and package tooling.
+
+The upstream launcher redesign and the CI moderation change are not included in this release. Original upstream commits and contributor attribution are preserved in the git history.
+
 ## 0.7.2 - Launcher redesign, shader performance, memory use and ray tracing stability
 
 **Upgrading from v0.7.1 on Windows?** Run `VODKA-Setup.exe` or extract the full `vodka-win64.zip`, including `shader-replace/`. The v0.7.1 updater skips the new shader binding files. If you already used it, v0.7.2 automatically uses translated shaders for incomplete replacements. Install the full package to restore all four optimized shaders.

@@ -174,7 +174,7 @@ $versions = [ordered]@{
     'CHANGELOG.md' = ([regex]::Match((Get-Content -Raw -LiteralPath (Join-Path $repo 'CHANGELOG.md')), '(?m)^## (\d\S*)')).Groups[1].Value
 }
 $mismatches = @($versions.Values | Where-Object { $_ -isnot [string] -or $_ -cne $version })
-if ($version -notmatch '^\d+\.\d+\.\d+$' -or $mismatches.Count) {
+if ($version -notmatch '^\d+\.\d+\.\d+(-dxnkel\.[1-9]\d*)?$' -or $mismatches.Count) {
     throw "Versions disagree: $(($versions.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ', ')."
 }
 

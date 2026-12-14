@@ -5,9 +5,15 @@ use serde::de::DeserializeOwned;
 // v0.4.15 introduced the shared launcher/core build stamp.
 const FIRST_PAIRED_BUILD: &str = "0.4.15";
 
+/// A release the updater offers: `vX.Y.Z`, or DXNKEL's `vX.Y.Z-dxnkel.N` (N from 1,
+/// without leading zeros). Other pre-release tags (`-rc.1`, `-beta`) are never offered.
+/// SemVer orders `-dxnkel.2` after `-dxnkel.1` and `-dxnkel.10` after `-dxnkel.9`.
 fn stable(tag: &str) -> Option<SemVer> {
     let version = parse_semver(tag)?;
-    (tag == format!("v{}.{}.{}", version.major, version.minor, version.patch)).then_some(version)
+    let core = format!("v{}.{}.{}", version.major, version.minor, version.patch);
+    let build = tag.strip_prefix(core.as_str())?;
+    let dxnkel = |n: &str| !n.is_empty() && !n.starts_with('0') && n.bytes().all(|b| b.is_ascii_digit());
+    (build.is_empty() || build.strip_prefix("-dxnkel.").is_some_and(dxnkel)).then_some(version)
 }
 
 fn rollback_version(tag: &str) -> Result<SemVer> {
@@ -231,6 +237,46 @@ pub(super) fn verify_pair(tag: &str, core: &[u8], launcher: &[u8]) -> Result<()>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dxnkel_release_tags_are_offered_and_other_prereleases_are_not() {
+        for tag in ["v0.7.2", "v0.7.2-dxnkel.1", "v0.7.2-dxnkel.12", "v1.0.0-dxnkel.3"] {
+            assert!(stable(tag).is_some(), "{tag}");
+        }
+        for tag in [
+            "0.7.2-dxnkel.1", "v0.7.2-dxnkel", "v0.7.2-dxnkel.", "v0.7.2-dxnkel.0", "v0.7.2-dxnkel.01",
+            "v0.7.2-dxnkel.1.2", "v0.7.2-dxnkel.x", "v0.7.2-rc.1", "v0.7.2-beta", "v0.7", "v0.7.2+build",
+        ] {
+            assert!(stable(tag).is_none(), "{tag}");
+        }
+    }
+
+    #[test]
+    fn a_dxnkel_release_is_accepted_and_paired_by_its_numeric_version() {
+        let tag = "v0.7.2-dxnkel.1";
+        let info = info(Source::GitHub, fixture(Source::GitHub, tag), Some(tag)).unwrap();
+        assert_eq!(info.latest_version, "0.7.2-dxnkel.1");
+        let mut prerelease = fixture(Source::GitHub, tag);
+        prerelease.prerelease = true;
+        assert!(info_err(prerelease, tag));
+        // Rolling back to an older DXNKEL release pairs its launcher by the numeric
+        // version in VS_FIXEDFILEINFO (0.5.0 for v0.5.0-dxnkel.1): the suffix is not in it.
+        let old = "v0.5.0-dxnkel.1";
+        let core = b"MZ...VODKA-BUILD-ID:123456789abc-20261214000000;";
+        let mut exe = core.to_vec();
+        for c in "VS_VERSION_INFO\0\0".encode_utf16() {
+            exe.extend(c.to_le_bytes());
+        }
+        for word in [0xfeef04bdu32, 0x10000, 5, 0, 5, 0] {
+            exe.extend(word.to_le_bytes());
+        }
+        verify_pair(old, core, &exe).unwrap();
+        assert!(verify_pair("v0.5.0-rc.1", core, &exe).is_err());
+    }
+
+    fn info_err(release: GitHubRelease, tag: &str) -> bool {
+        info(Source::GitHub, release, Some(tag)).is_err()
+    }
 
     fn fixture(source: Source, tag: &str) -> GitHubRelease {
         GitHubRelease {

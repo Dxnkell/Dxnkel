@@ -860,6 +860,26 @@ mod tests {
     }
 
     #[test]
+    fn dxnkel_versions_order_by_release_number() {
+        assert!(is_newer("0.7.2-dxnkel.1", "v0.7.2-dxnkel.2"));
+        assert!(is_newer("0.7.2-dxnkel.9", "0.7.2-dxnkel.10"));
+        assert!(is_newer("0.7.2-dxnkel.9", "0.7.3-dxnkel.1"));
+        assert!(is_newer("0.7.1", "0.7.2-dxnkel.1"));
+        assert!(!is_newer("0.7.2-dxnkel.2", "0.7.2-dxnkel.1"));
+        assert!(!is_newer("0.7.2-dxnkel.1", "0.7.2-dxnkel.1"));
+        assert!(!is_newer("0.7.2-dxnkel.1", "0.7.1"));
+    }
+
+    #[test]
+    fn updates_come_from_dxnkel_releases_only() {
+        assert_eq!(REPO, "Dxnkell/dxnkel");
+        assert_eq!(Source::GitHub.api(), "https://api.github.com/repos/Dxnkell/dxnkel/releases");
+        assert_eq!(Source::GitHub.page(), "https://github.com/Dxnkell/dxnkel/releases");
+        // VODKA's mirror serves VODKA's releases: never asked.
+        assert!(!MIRROR);
+    }
+
+    #[test]
     fn semver_ordering_handles_v_prefix_and_prereleases() {
         assert!(is_newer("0.1.1", "0.2.0"));
         assert!(is_newer("0.1.1", "v0.2.0"));
