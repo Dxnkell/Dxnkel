@@ -44,6 +44,8 @@ const WARP_DEVICE_ID: u16 = 0x008c;
 /// and by the simulated tests; the real [`dxgi`] enumerator fills one of these
 /// per adapter.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub struct RawAdapter {
     /// PCI vendor id (`DXGI_ADAPTER_DESC1::VendorId`, truncated to 16 bits).
     pub vendor_id: u16,
@@ -74,6 +76,8 @@ pub struct RawAdapter {
 
 /// The highest Direct3D feature level a real device reports for the adapter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum Dx12FeatureLevel {
     Level11_0,
     Level11_1,
@@ -115,6 +119,8 @@ impl Dx12FeatureLevel {
 /// side, kept distinct from the hardware-architecture judgement in
 /// [`GpuIdentity::capabilities`](crate::GpuIdentity).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum RayTracingRuntime {
     /// `D3D12_RAYTRACING_TIER_NOT_SUPPORTED`.
     NotSupported,
@@ -146,6 +152,8 @@ impl RayTracingRuntime {
 
 /// How complete the detection of one adapter was.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum DetectionStatus {
     /// A real GPU, fully detected (driver version and feature data present).
     Detected,
@@ -159,6 +167,8 @@ pub enum DetectionStatus {
 /// A detected adapter: its pure [`GpuIdentity`] plus the live facts a real
 /// query provides. Missing facts are `None` / `Unknown`.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub struct GpuDeviceInfo {
     pub identity: GpuIdentity,
     /// Dedicated video memory in bytes. Zero on an integrated GPU — read
@@ -533,5 +543,70 @@ mod tests {
         assert!(!Dx12FeatureLevel::Level11_0.is_dx12());
         assert!(!Dx12FeatureLevel::Level11_1.is_dx12());
         assert!(!Dx12FeatureLevel::Unknown.is_dx12());
+    }
+}
+
+#[cfg(all(test, feature = "serde"))]
+mod serde_tests {
+    use super::*;
+    use crate::{GpuIdentity, Support};
+
+    const GIB: u64 = 1024 * 1024 * 1024;
+
+    fn sample_info() -> GpuDeviceInfo {
+        classify_adapter(&RawAdapter {
+            vendor_id: 0x1002,
+            device_id: 0x73BF,
+            name: "AMD Radeon RX 6800 XT".to_owned(),
+            dedicated_video_memory: 16 * GIB,
+            shared_system_memory: 16 * GIB,
+            is_software: false,
+            driver_version_raw: Some(0x0020_0000_0001_8000),
+            dx12_feature_level_raw: Some(0xc200),
+            raytracing_tier_raw: Some(11),
+        })
+    }
+
+    #[test]
+    fn gpu_device_info_round_trips() {
+        let info = sample_info();
+        let json = serde_json::to_string(&info).unwrap();
+        let back: GpuDeviceInfo = serde_json::from_str(&json).unwrap();
+        assert_eq!(info, back);
+    }
+
+    #[test]
+    fn gpu_identity_round_trips() {
+        let id = GpuIdentity::classify(0x10de, 0x2786, "NVIDIA GeForce RTX 4070");
+        let json = serde_json::to_string(&id).unwrap();
+        let back: GpuIdentity = serde_json::from_str(&json).unwrap();
+        assert_eq!(id, back);
+    }
+
+    #[test]
+    fn support_variants_round_trip_including_reasons() {
+        for s in [
+            Support::Supported,
+            Support::unsupported("no hardware ray tracing"),
+            Support::needs_runtime("confirmed at runtime"),
+            Support::Unknown,
+        ] {
+            let json = serde_json::to_string(&s).unwrap();
+            let back: Support = serde_json::from_str(&json).unwrap();
+            assert_eq!(s, back);
+        }
+    }
+
+    #[test]
+    fn json_field_names_are_camel_case() {
+        let json = serde_json::to_value(sample_info()).unwrap();
+        assert!(json.get("vramBytes").is_some());
+        assert!(json.get("sharedMemoryBytes").is_some());
+        assert!(json.get("driverVersion").is_some());
+        assert!(json.get("dx12FeatureLevel").is_some());
+        assert!(json.get("rayTracingRuntime").is_some());
+        assert!(json.get("detectionStatus").is_some());
+        assert_eq!(json["identity"]["modelName"], "AMD Radeon RX 6800 XT");
+        assert_eq!(json["identity"]["class"]["vendor"], "amd");
     }
 }
