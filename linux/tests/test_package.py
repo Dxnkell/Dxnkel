@@ -53,6 +53,18 @@ class PackageTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertNotIn("Traceback", result.stderr)
 
+    def test_promoted_sidecars_ship_with_their_shader(self):
+        stem = "shader-replace/0123456789abcdef.pixel."
+        extensions = ("dxil", "views", "interface", "cbvs", "srvs", "tsrvs", "tuavs")
+        for ext in extensions[3:]:
+            (self.portable / (stem + ext)).write_bytes(ext.encode())
+        self.package()
+        with tarfile.open(self.output) as archive:
+            for ext in extensions:
+                name = stem + ext
+                self.assertEqual(archive.extractfile("vodka/" + name).read(),
+                                 (self.portable / name).read_bytes())
+
     def test_payload_and_modes(self):
         for name in (
             "dxnkel-launcher.exe", "launcher-config.json", "d3dcompiler_47.dll",
