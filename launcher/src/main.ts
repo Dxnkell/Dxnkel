@@ -4217,8 +4217,8 @@ function drawUpdateUi(): void {
     } else if (updateInfo?.updateAvailable) {
       railBtn.innerHTML = `<span class="dot live"></span><span class="rail-update-label">${tx('Update v{0}', updateInfo.latestVersion)}</span>`
       railBtn.title = offerInstall && !busy
-        ? t('VODKA v{0} is available — click to install', updateInfo.latestVersion)
-        : t('VODKA v{0} is available', updateInfo.latestVersion)
+        ? t('DXNKEL v{0} is available — click to install', updateInfo.latestVersion)
+        : t('DXNKEL v{0} is available', updateInfo.latestVersion)
     } else {
       railBtn.innerHTML = `<span class="rail-update-ver">v${esc(version)}</span><span class="rail-update-label">${tx('Check updates')}</span>`
       railBtn.title = t('DXNKEL v{0} — check for updates (GitHub)', version)

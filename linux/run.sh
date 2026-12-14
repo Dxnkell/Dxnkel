@@ -81,11 +81,11 @@ fi
 # Check before linux_path resolves links. A redirected log must not
 # truncate an unrelated file or block launch on a pipe.
 if [[ ${LARP_LOG_FILE:-} == /* && ( -L $LARP_LOG_FILE || ( -e $LARP_LOG_FILE && ! -f $LARP_LOG_FILE ) ) ]]; then
-    printf 'Skipping non-regular VODKA log: %s\n' "$LARP_LOG_FILE" >&2
+    printf 'Skipping non-regular DXNKEL log: %s\n' "$LARP_LOG_FILE" >&2
     export LARP_LOG_FILE=
 fi
 if ((!print_env)) && [[ -n ${LARP_LOG_FILE:-} ]]; then
-    printf 'VODKA log: %s\n' "$LARP_LOG_FILE" >&2
+    printf 'DXNKEL log: %s\n' "$LARP_LOG_FILE" >&2
 fi
 # Explicit optional runtime folders, bindings and logs use Windows paths
 # inside the CLI. Keep already translated Windows overrides intact.
