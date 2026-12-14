@@ -1,0 +1,13 @@
+[package]
+name = "dxnkel-gpu-identity"
+description = "Central GPU identity model: vendor, architecture and per-feature support classified from PCI ids and adapter names. Pure, OS-independent model layer with no hardware detection."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
