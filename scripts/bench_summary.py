@@ -62,6 +62,8 @@ def summarize(seconds, skip=0.0, until=None):
     generators = sorted({(r["fg_generator"], int(r["fg_multiplier"])) for r in rows})
     vram_used = floats(rows, "vram_used_mb")
     vram_budget = floats(rows, "vram_budget_mb")
+    ram_process = floats(rows, "ram_process_mb")
+    ram_available = floats(rows, "ram_available_mb")
     return {
         "run": seconds.name,
         "seconds": len(rows),
@@ -81,6 +83,8 @@ def summarize(seconds, skip=0.0, until=None):
         "cpu_system_pct": mean(floats(rows, "cpu_system_pct")),
         "vram_used_mb_max": max(vram_used, default=None),
         "vram_budget_mb_min": min(vram_budget, default=None),
+        "ram_process_mb_max": max(ram_process, default=None),
+        "ram_available_mb_min": min(ram_available, default=None),
         "frame_generation": ", ".join(g if g == "off" else f"{g} {m}x" for g, m in generators),
     }
 
@@ -103,6 +107,8 @@ LABELS = [
     ("cpu_system_pct", "CPU, whole system avg (%)", "{:.1f}"),
     ("vram_used_mb_max", "VRAM used max (MB)", "{:.0f}"),
     ("vram_budget_mb_min", "VRAM budget min (MB)", "{:.0f}"),
+    ("ram_process_mb_max", "RAM, game process max (MB)", "{:.0f}"),
+    ("ram_available_mb_min", "RAM, system free min (MB)", "{:.0f}"),
     ("frame_generation", "Frame generation", "{}"),
 ]
 

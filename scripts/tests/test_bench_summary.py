@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bench_summary
 
 SECONDS = ("elapsed_s,real_fps,presented_fps,generated_fps,frame_ms_avg,frame_ms_max,gpu_busy_est_pct,"
-           "cpu_process_pct,cpu_system_pct,vram_used_mb,vram_budget_mb,shared_used_mb,fg_generator,fg_multiplier")
+           "cpu_process_pct,cpu_system_pct,vram_used_mb,vram_budget_mb,shared_used_mb,"
+           "ram_process_mb,ram_available_mb,fg_generator,fg_multiplier")
 
 
 def recording(folder, name, frame_ms, multiplier=1, generator="off", seconds=10):
@@ -23,7 +24,7 @@ def recording(folder, name, frame_ms, multiplier=1, generator="off", seconds=10)
     for s in range(1, seconds + 1):
         presented = real * multiplier
         lines.append(f"{s}.000,{real:.2f},{presented:.2f},{presented - real:.2f},{frame_ms:.3f},{frame_ms * 2:.3f},"
-                     f"95.0,40.0,60.0,{6000 + s},8192,300,{generator},{multiplier}")
+                     f"95.0,40.0,60.0,{6000 + s},8192,300,{10000 + s * 100},{6000 - s * 50},{generator},{multiplier}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     frames, at = ["elapsed_ms,frame_ms"], 0.0
     i = 0
@@ -73,6 +74,13 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(s["vram_used_mb_max"], 6020)
         with self.assertRaises(ValueError):
             bench_summary.summarize(path, skip=100)
+
+    def test_ram_peak_and_low_free_are_reported(self):
+        # ram_process climbs to 10000 + s*100, ram_available falls to 6000 - s*50.
+        s = bench_summary.summarize(recording(self.dir.name, "a", 10.0, seconds=10))
+        self.assertEqual(s["ram_process_mb_max"], 11000)
+        self.assertEqual(s["ram_available_mb_min"], 5500)
+        self.assertIn("RAM, game process max (MB)", bench_summary.table([s]))
 
     def test_command_line_compares_runs_and_writes_json(self):
         a = recording(self.dir.name, "a-native", 1000 / 30)
