@@ -4,7 +4,8 @@
 //! - `<file.csv>`, one row a second (each second the host's meter counts): the
 //!   title's rendered frame rate, the presented rate with frame generation and
 //!   the generated rate between them, the frame time, the card's busy share by
-//!   the layer's count, CPU use, card memory, and the frame generator.
+//!   the layer's count, CPU use, card memory, system RAM, and the frame
+//!   generator.
 //! - `<file>.frames.csv`, one row a rendered frame: its time since the recording
 //!   began and its frame time, from which `scripts/bench_summary.py` takes the
 //!   1% and 0.1% lows.
@@ -31,7 +32,7 @@ pub(crate) const VARIABLE: &str = "LARP_BENCH_CSV";
 
 pub(crate) const SECONDS_HEADER: &str = "elapsed_s,real_fps,presented_fps,generated_fps,frame_ms_avg,frame_ms_max,\
                                          gpu_busy_est_pct,cpu_process_pct,cpu_system_pct,vram_used_mb,vram_budget_mb,\
-                                         shared_used_mb,fg_generator,fg_multiplier";
+                                         shared_used_mb,ram_process_mb,ram_available_mb,fg_generator,fg_multiplier";
 pub(crate) const FRAMES_HEADER: &str = "elapsed_ms,frame_ms";
 
 /// What the present thread hands over for one second.
@@ -64,6 +65,9 @@ pub(crate) struct System {
     pub cpu_system_pct: Option<f64>,
     /// Budget, use, shared use of card memory, bytes.
     pub vram: Option<[u64; 3]>,
+    /// This process's working set and the system's available physical memory,
+    /// bytes. v0.7.2 raises peak RAM well above v0.7.1, so the run records it.
+    pub ram: Option<[u64; 2]>,
 }
 
 /// The presented frame rate: presents a second, or for XeSS FG (whose swap
@@ -103,6 +107,8 @@ pub(crate) fn second_row(s: &Second, sys: &System) -> String {
     opt(&mut out, sys.vram.map(|v| mb(v[1])), 0);
     opt(&mut out, sys.vram.map(|v| mb(v[0])), 0);
     opt(&mut out, sys.vram.map(|v| mb(v[2])), 0);
+    opt(&mut out, sys.ram.map(|r| mb(r[0])), 0);
+    opt(&mut out, sys.ram.map(|r| mb(r[1])), 0);
     write!(out, ",{},{}", s.generator, s.shown_each).unwrap();
     out
 }
@@ -187,8 +193,8 @@ fn start() -> bool {
     tracing::info!(
         seconds = %path.display(),
         frames = %frames.display(),
-        "benchmark recording: on (rendered and presented frames, frame times, card busy share, CPU, card memory; \
-         no input latency)"
+        "benchmark recording: on (rendered and presented frames, frame times, card busy share, CPU, card memory, \
+         system RAM; no input latency)"
     );
     true
 }
@@ -252,6 +258,7 @@ fn write_loop(
     for s in rx {
         let sys = System {
             vram: crate::host::host().and_then(|h| h.video_memory()).map(|m| [m[0], m[1], m[3]]),
+            ram: memory(),
             ..cpu.read()
         };
         let written = writeln!(seconds, "{}", second_row(&s, &sys))
@@ -283,6 +290,7 @@ impl CpuClock {
                     // The system's busy time already sums all processors.
                     cpu_system_pct: cpu_share(now.1.saturating_sub(busy), wall_delta, processors),
                     vram: None,
+                    ram: None,
                 }
             }
             None => System::default(),
@@ -320,6 +328,30 @@ fn cpu_times() -> Option<(u64, u64, u64)> {
     None
 }
 
+/// (this process's working set, the system's available physical memory), bytes.
+#[cfg(windows)]
+fn memory() -> Option<[u64; 2]> {
+    use windows_sys::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+    use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    let mut counters: PROCESS_MEMORY_COUNTERS = unsafe { std::mem::zeroed() };
+    counters.cb = size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+    let mut status: MEMORYSTATUSEX = unsafe { std::mem::zeroed() };
+    status.dwLength = size_of::<MEMORYSTATUSEX>() as u32;
+    // SAFETY: valid out-pointers to locals with their sizes set; the pseudo-handle
+    // needs no closing.
+    let ok = unsafe {
+        GetProcessMemoryInfo(GetCurrentProcess(), &mut counters, counters.cb) != 0
+            && GlobalMemoryStatusEx(&mut status) != 0
+    };
+    ok.then_some([counters.WorkingSetSize as u64, status.ullAvailPhys])
+}
+
+#[cfg(not(windows))]
+fn memory() -> Option<[u64; 2]> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -343,15 +375,23 @@ mod tests {
         let s = second(30.0, 30);
         assert_eq!(presented_fps(&s), 30.0);
         let row = second_row(&s, &System::default());
-        assert_eq!(row, "12.500,30.00,30.00,0.00,33.750,34.500,97.2,,,,,,off,1");
+        assert_eq!(row, "12.500,30.00,30.00,0.00,33.750,34.500,97.2,,,,,,,,off,1");
         assert_eq!(row.split(',').count(), SECONDS_HEADER.split(',').count());
     }
 
     #[test]
     fn dlss_4x_counts_generated_frames_apart_from_rendered_ones() {
         let s = Second { generator: "dlss", shown_each: 4, presents: 120, ..second(30.0, 0) };
-        let sys = System { cpu_process_pct: Some(41.0), cpu_system_pct: Some(55.5), vram: Some([8 << 30, 6 << 30, 512 << 20]) };
-        assert_eq!(second_row(&s, &sys), "12.500,30.00,120.00,90.00,33.750,34.500,97.2,41.0,55.5,6144,8192,512,dlss,4");
+        let sys = System {
+            cpu_process_pct: Some(41.0),
+            cpu_system_pct: Some(55.5),
+            vram: Some([8 << 30, 6 << 30, 512 << 20]),
+            ram: Some([2 << 30, 5 << 30]),
+        };
+        assert_eq!(
+            second_row(&s, &sys),
+            "12.500,30.00,120.00,90.00,33.750,34.500,97.2,41.0,55.5,6144,8192,512,2048,5120,dlss,4"
+        );
     }
 
     #[test]
@@ -364,7 +404,7 @@ mod tests {
     #[test]
     fn generated_never_goes_below_zero_and_an_empty_second_leaves_times_empty() {
         let s = Second { frames: Vec::new(), ..second(31.0, 30) };
-        assert_eq!(second_row(&s, &System::default()), "12.500,31.00,30.00,0.00,,,97.2,,,,,,off,1");
+        assert_eq!(second_row(&s, &System::default()), "12.500,31.00,30.00,0.00,,,97.2,,,,,,,,off,1");
         assert_eq!(presented_fps(&Second { span_s: 0.0, ..second(1.0, 5) }), 0.0);
     }
 

@@ -860,6 +860,26 @@ mod tests {
     }
 
     #[test]
+    fn dxnkel_versions_order_by_release_number() {
+        assert!(is_newer("0.7.2-dxnkel.1", "v0.7.2-dxnkel.2"));
+        assert!(is_newer("0.7.2-dxnkel.9", "0.7.2-dxnkel.10"));
+        assert!(is_newer("0.7.2-dxnkel.9", "0.7.3-dxnkel.1"));
+        assert!(is_newer("0.7.1", "0.7.2-dxnkel.1"));
+        assert!(!is_newer("0.7.2-dxnkel.2", "0.7.2-dxnkel.1"));
+        assert!(!is_newer("0.7.2-dxnkel.1", "0.7.2-dxnkel.1"));
+        assert!(!is_newer("0.7.2-dxnkel.1", "0.7.1"));
+    }
+
+    #[test]
+    fn updates_come_from_dxnkel_releases_only() {
+        assert_eq!(REPO, "Dxnkell/dxnkel");
+        assert_eq!(Source::GitHub.api(), "https://api.github.com/repos/Dxnkell/dxnkel/releases");
+        assert_eq!(Source::GitHub.page(), "https://github.com/Dxnkell/dxnkel/releases");
+        // VODKA's mirror serves VODKA's releases: never asked.
+        assert!(!MIRROR);
+    }
+
+    #[test]
     fn semver_ordering_handles_v_prefix_and_prereleases() {
         assert!(is_newer("0.1.1", "0.2.0"));
         assert!(is_newer("0.1.1", "v0.2.0"));
@@ -999,6 +1019,49 @@ mod tests {
         let (launcher, migrated) = apply_archive(writer.finish().unwrap(), dir.path()).unwrap();
         assert!(launcher.is_none() && !migrated);
         assert_eq!(fs::read(dir.path().join("larp.exe")).unwrap(), b"legacy");
+    }
+
+    #[test]
+    fn promoted_sidecars_install_restore_on_failure_and_retire_on_downgrade() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let stem = "shader-replace/2dc364df5d3278b8.compute";
+        let sidecars = ["cbvs", "srvs", "tsrvs", "tuavs"].map(|ext| format!("{stem}.{ext}"));
+        let package = |promoted: bool| {
+            let mut zip = zip::ZipWriter::new(tempfile::tempfile().unwrap());
+            let mut add = |name: &str| {
+                zip.start_file(name, SimpleFileOptions::default()).unwrap();
+                zip.write_all(name.as_bytes()).unwrap();
+            };
+            add("dxnkel.exe");
+            add("dxnkel-launcher.exe");
+            add(&format!("{stem}.dxil"));
+            if promoted {
+                for name in &sidecars {
+                    assert!(allowed_release_entry(name).is_some());
+                    assert!(allowed_release_entry(&format!("{name}.bak")).is_none());
+                    add(name);
+                }
+            }
+            install::unpack(zip.finish().unwrap(), None).unwrap()
+        };
+        install::apply(package(true), root, None, |_| Ok(())).unwrap();
+        for name in &sidecars {
+            assert_eq!(fs::read(root.join(name)).unwrap(), name.as_bytes());
+        }
+        let current = root.join("dxnkel-launcher.exe");
+        fs::write(&current, b"running launcher").unwrap();
+        let failed = install::apply(package(false), root, Some(&current), |_| {
+            assert!(sidecars.iter().all(|name| !root.join(name).exists()));
+            anyhow::bail!("restart failed")
+        });
+        assert!(failed.unwrap_err().to_string().contains("restart failed"));
+        for name in &sidecars {
+            assert_eq!(fs::read(root.join(name)).unwrap(), name.as_bytes());
+        }
+        install::apply(package(false), root, None, |_| Ok(())).unwrap();
+        assert!(sidecars.iter().all(|name| !root.join(name).exists()));
+        assert!(root.join(format!("{stem}.dxil")).is_file());
     }
 
     #[test]
