@@ -432,7 +432,7 @@ fn prepare_command_for_adapter(
     let shader_replace = if !paths.shader_replace.as_os_str().is_empty() {
         if !paths.shader_replace.is_dir() {
             anyhow::bail!(
-                "The configured shader-replace folder does not exist: {}. Extract the full vodka-win64.zip archive or fix Shader Replacements in Settings -> Advanced.",
+                "The configured shader-replace folder does not exist: {}. Extract the full dxnkel-win64.zip archive or fix Shader Replacements in Settings -> Advanced.",
                 paths.shader_replace.display()
             );
         }
@@ -444,7 +444,7 @@ fn prepare_command_for_adapter(
     };
     let Some(dir) = shader_replace else {
         anyhow::bail!(
-            "Missing 'shader-replace' folder next to vodka.exe ({}). Extract the full vodka-win64.zip archive (including the shader-replace folder) into one folder, not just the .exe files.",
+            "Missing 'shader-replace' folder next to dxnkel.exe ({}). Extract the full dxnkel-win64.zip archive (including the shader-replace folder) into one folder, not just the .exe files.",
             root.join("shader-replace").display()
         );
     };
@@ -771,12 +771,12 @@ enum StartupError {
 }
 
 fn d3d12_startup_error(line: &str) -> Option<StartupError> {
-    if line == "Error: VODKA requires Direct3D 12 enhanced barriers (0x887A0004)." {
+    if line == "Error: DXNKEL requires Direct3D 12 enhanced barriers (0x887A0004)." {
         return Some(StartupError::EnhancedBarriers);
     }
     // The HRESULT alone does not identify a missing capability.
     let hex = line
-        .strip_prefix("Error: VODKA could not initialize Direct3D 12 (0x")?
+        .strip_prefix("Error: DXNKEL could not initialize Direct3D 12 (0x")?
         .strip_suffix(").")?;
     if hex.len() != 8 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
@@ -1193,7 +1193,7 @@ impl Runner {
             if let Some(child) = active.child.as_mut()
                 && child.try_wait()?.is_none()
             {
-                child.kill().context("Stopping vodka.exe")?;
+                child.kill().context("Stopping dxnkel.exe")?;
             }
         }
         Ok(())
@@ -1398,7 +1398,7 @@ impl Runner {
         {
             ensure!(
                 config.launch.prepare_mode != "balanced",
-                "Balanced requires a newer vodka.exe. Update or choose Fast or Full."
+                "Balanced requires a newer dxnkel.exe. Update or choose Fast or Full."
             );
             output.status.done = None;
             output.status.total = None;
@@ -1428,7 +1428,7 @@ impl Runner {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
-        let mut child = command.spawn().context("Starting vodka.exe")?;
+        let mut child = command.spawn().context("Starting dxnkel.exe")?;
         let pid = child.id();
         let stdout = child.stdout.take().unwrap();
         let stderr = child.stderr.take().unwrap();
@@ -1592,7 +1592,7 @@ fn diagnose_panic(kind: Kind, code: Option<i32>, panic: &str) -> String {
         at.push('…');
     }
     format!(
-        "{} stopped on an internal VODKA error{code}: {at}. Update VODKA to the latest version; if it still happens, report it on GitHub with your logs (Console → Open Logs Folder).",
+        "{} stopped on an internal DXNKEL error{code}: {at}. Update DXNKEL to the latest version; if it still happens, report it on GitHub with your logs (Console → Open Logs Folder).",
         kind.label()
     )
 }
@@ -1667,7 +1667,7 @@ fn diagnose_run(kind: Kind, code: Option<i32>, panic: Option<&str>, crash_tail: 
         && let Some(import) = loader_failure_header(crash_tail).and_then(trapped_import)
     {
         return format!(
-            "VODKA could not resolve the import {import} (0xC0000409). See launcher.log for details."
+            "DXNKEL could not resolve the import {import} (0xC0000409). See launcher.log for details."
         );
     }
     // d3d12x::host_gpu_failed exits with DEVICE_REMOVED even when the
@@ -1845,8 +1845,8 @@ mod tests {
 
     const HOST: &str = "2026-12-12T10:41:33.655710Z ERROR larp_gpu::host: host device: no D3D12 device; command lists will not run error=Fehler (0x887E0003)";
     const SDK: &str = "Error: The D3D12 SDK version configuration of the host exe is invalid.";
-    const INIT: &str = "Error: VODKA could not initialize Direct3D 12 (0x80004005).";
-    const BARRIERS: &str = "Error: VODKA requires Direct3D 12 enhanced barriers (0x887A0004).";
+    const INIT: &str = "Error: DXNKEL could not initialize Direct3D 12 (0x80004005).";
+    const BARRIERS: &str = "Error: DXNKEL requires Direct3D 12 enhanced barriers (0x887A0004).";
     const PIECES: &str = "Error: no table of the pieces' functions for this build (pieces): streamed buffers cannot be bound";
     const THROW: &str = "larp: unhandled exception 0xe06d7363 at KERNELBASE.dll+0xc56ca (C++ .J = 0x887e0003 thrown)";
     const XDXR: &str = "  title said: D3D12 XDXR Error:";
@@ -2358,7 +2358,7 @@ mod tests {
     fn crash_record_is_scoped_to_this_process_and_launch() {
         let log = format!(
             "unix time 17, process 42\nlarp: panic on thread \"worker\": os error 1455\n\
-             unix time 19, process 42\nlarp: unhandled exception 0xc000001d at vodka.exe+0x28589f\n{}\
+             unix time 19, process 42\nlarp: unhandled exception 0xc000001d at dxnkel.exe+0x28589f\n{}\
              unix time 20, process 142\nlarp: host GPU failure: device removed\n",
             "  #1  other.dll+0x1\n".repeat(40)
         );
@@ -2372,9 +2372,9 @@ mod tests {
     #[test]
     fn illegal_instruction_only_reports_a_matching_site() {
         let code = Some(0xC000_001D_u32 as i32);
-        let tail = "larp: unhandled exception 0xc000001d at vodka.exe+0x28589f (code 07 85 e9)";
+        let tail = "larp: unhandled exception 0xc000001d at dxnkel.exe+0x28589f (code 07 85 e9)";
         let message = diagnose_run(Kind::Play, code, None, tail);
-        assert!(message.contains("illegal instruction (0xC000001D) at vodka.exe+0x28589f"));
+        assert!(message.contains("illegal instruction (0xC000001D) at dxnkel.exe+0x28589f"));
         assert!(!message.contains("07 85"));
         for invalid in [
             String::new(),
@@ -2520,7 +2520,7 @@ mod tests {
         let code = Some(0xC000_0409_u32 as i32);
         for exit in [code, Some(101)] {
             let text = diagnose_run(Kind::Play, exit, panic, "");
-            assert!(text.contains("internal VODKA error") && text.contains("mips.rs:42"));
+            assert!(text.contains("internal DXNKEL error") && text.contains("mips.rs:42"));
             let pagefile = diagnose_run(
                 Kind::Play,
                 exit,
@@ -2536,7 +2536,7 @@ mod tests {
                 panic,
                 "larp: host GPU failure: device removed",
             );
-            assert!(gpu.contains("GPU failure") && !gpu.contains("internal VODKA error"));
+            assert!(gpu.contains("GPU failure") && !gpu.contains("internal DXNKEL error"));
         }
         let fault = "unhandled exception 0xc0000409 at other.dll+0x1234";
         for text in [
@@ -2545,7 +2545,7 @@ mod tests {
             diagnose_run(Kind::Play, Some(0xC000_0005_u32 as i32), panic, ""),
         ] {
             assert!(
-                !text.contains("internal VODKA error") && !text.contains("VRAM"),
+                !text.contains("internal DXNKEL error") && !text.contains("VRAM"),
                 "{text}"
             );
         }
@@ -2692,7 +2692,7 @@ mod tests {
             Some(101),
             "panicked at crates\\larp-shader\\src\\emit\\bitcode\\opt.rs:4211:27:",
         );
-        assert!(text.contains("internal VODKA error (0x00000065)"));
+        assert!(text.contains("internal DXNKEL error (0x00000065)"));
         assert!(text.contains("opt.rs:4211"));
         assert!(!text.contains("VRAM"));
     }
@@ -2882,7 +2882,7 @@ mod tests {
         let original = game.join("amd_fidelityfx_loader_xbox_original.dll");
         let loader = game.join("amd_fidelityfx_loader_xbox.dll");
         let check = |dir: &Path, expected: bool| {
-            let mut child = command("vodka.exe");
+            let mut child = command("dxnkel.exe");
             assert_eq!(
                 apply_truekeys_compat(&mut child, Kind::Play, dir, None),
                 expected
@@ -2933,7 +2933,7 @@ mod tests {
             (Kind::Profile, None),
             (Kind::Shaders, None),
         ] {
-            let mut child = command("vodka.exe");
+            let mut child = command("dxnkel.exe");
             assert!(!apply_truekeys_compat(
                 &mut child,
                 kind,
@@ -2950,7 +2950,7 @@ mod tests {
         let root = temp.path();
         let mut cfg = shader_config(root);
         let folder = cfg.paths.game_dir.clone();
-        for name in ["vodka.exe", "larp.exe", "my-runtime.exe"] {
+        for name in ["dxnkel.exe", "larp.exe", "my-runtime.exe"] {
             let runner = folder.join(name);
             fs::write(&runner, b"runner").unwrap();
             assert_eq!(runtime_dir(&runner).unwrap(), folder);
@@ -2961,7 +2961,7 @@ mod tests {
         cfg.paths.larp_exe = title.clone();
         assert!(!config::migrate_core_exe(&mut cfg.paths, Some(&folder)));
         assert_eq!(cfg.paths.larp_exe, title);
-        let message = "Select the VODKA executable (vodka.exe)";
+        let message = "Select the DXNKEL executable (dxnkel.exe)";
         assert_eq!(runtime_dir(&title).unwrap_err().to_string(), message);
         for kind in [Kind::Play, Kind::Shaders, Kind::Profile] {
             let err = prepare_command(&cfg, root, kind).unwrap_err();
@@ -2982,7 +2982,7 @@ mod tests {
         let cfg = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: root.join("data"),
                 cache_dir: cache.clone(),
                 ..Default::default()
@@ -3017,7 +3017,7 @@ mod tests {
         Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: root.join("custom profile"),
                 cache_dir: root.join("cache"),
                 ..Default::default()
@@ -3171,7 +3171,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game.clone(),
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: root.join("data"),
                 cache_dir: root.join("cache"),
                 bindings: root.join("moved").join("bindings.ini"),
@@ -3212,7 +3212,7 @@ mod tests {
         let config = Config {
             paths: config::Paths {
                 game_dir: game.clone(),
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: root.join("data"),
                 cache_dir: root.join("cache"),
                 ..Default::default()
@@ -3267,7 +3267,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: temp.path().join("data"),
                 cache_dir: temp.path().join("cache"),
                 ..Default::default()
@@ -3424,7 +3424,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: temp.path().join("data"),
                 cache_dir: temp.path().join("cache"),
                 ..Default::default()
@@ -3489,7 +3489,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: temp.path().join("data"),
                 cache_dir: temp.path().join("cache"),
                 ..Default::default()
@@ -3579,7 +3579,7 @@ mod tests {
         let config = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("dxnkel.exe"),
                 data_dir: temp.path().join("data"),
                 cache_dir: temp.path().join("cache"),
                 ..Default::default()
@@ -3614,7 +3614,7 @@ mod tests {
 
     #[test]
     fn powershell_quoting_doubles_every_quote_powershell_reads_as_one() {
-        assert_eq!(ps_single_quote(r"C:\Games\VODKA 1"), r"'C:\Games\VODKA 1'");
+        assert_eq!(ps_single_quote(r"C:\Games\DXNKEL 1"), r"'C:\Games\DXNKEL 1'");
         assert_eq!(ps_single_quote(r"C:\It's"), r"'C:\It''s'");
         // PowerShell also ends a single-quoted string at U+2018, U+2019,
         // U+201A and U+201B, and reads a doubled one as that character.

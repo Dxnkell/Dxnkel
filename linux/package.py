@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repack a staged VODKA Windows portable release for x86-64 Linux."""
+"""Repack a staged DXNKEL Windows portable release for x86-64 Linux."""
 
 import argparse
 import gzip
@@ -15,7 +15,7 @@ import tempfile
 # Keep this list in sync with scripts/build-release.ps1. Never archive an
 # entire installation, which can contain saves, prefixes and downloaded DLLs.
 REQUIRED = (
-    "vodka.exe", "LICENSE", "README.md", "CHANGELOG.md",
+    "dxnkel.exe", "LICENSE", "README.md", "CHANGELOG.md",
     "licenses/D3D12MA-LICENSE.txt", "licenses/D3D12MA-NOTICES.txt",
     "licenses/VI-Ultrawide-CREDITS.txt",
     "linux/common.sh", "linux/run.sh", "linux/setup.sh",
@@ -106,7 +106,7 @@ def package(root: Path, output: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("portable", type=Path, help="extracted vodka-win64.zip directory")
+    parser.add_argument("portable", type=Path, help="extracted dxnkel-win64.zip directory")
     parser.add_argument("output", type=Path, help="destination .tar.gz file")
     args = parser.parse_args()
     try:

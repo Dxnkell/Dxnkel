@@ -19,3 +19,11 @@ Changes in Dxnkel relative to VODKA v0.7.1:
 - 2026-12-14: experimental 90 and 120 FPS frame-rate caps
   (crates/larp-game/src/settings.rs, launcher/src/controls.ts,
   linux/launcher.py).
+- 2026-12-14: hold caps above 60 FPS when the title asks for 60 Hz
+  (crates/larp-gpu/src/frame.rs).
+- 2026-12-14: product renamed to DXNKEL: the dxnkel.exe and
+  dxnkel-launcher.exe executables, the dxnkel-win64.zip,
+  dxnkel-linux-x86_64.tar.gz and DXNKEL-Setup.exe packages, the launcher's
+  name and identifier, and user-facing text. The launcher updater checks
+  Dxnkell/dxnkel releases only. Internal crate names (larp-*), LARP_*
+  variables and data folders are unchanged.

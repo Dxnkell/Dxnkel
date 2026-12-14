@@ -1,4 +1,4 @@
-"""VODKA desktop launcher for Linux. All runner setup lives in the Bash wrappers."""
+"""DXNKEL desktop launcher for Linux. All runner setup lives in the Bash wrappers."""
 import argparse
 import json
 import os
@@ -210,7 +210,7 @@ class Launcher:
         self.events = queue.Queue(maxsize=2048)
         self.fields = []
         self.values = {key: StringVar(root, val) for key, val in settings(path).items()}
-        root.title("VODKA  /  Linux")
+        root.title("DXNKEL  /  Linux")
         root.protocol("WM_DELETE_WINDOW", self.close)
         bg, panel, border, text, muted, orange = "#141619", "#21252b", "#343941", "#f6f6f7", "#bec3cd", "#ff883e"
         style = ttk.Style(root)
@@ -234,7 +234,7 @@ class Launcher:
         page.pack(fill="both", expand=True)
         heading = ttk.Frame(page)
         heading.pack(fill="x", pady=(0, 14))
-        ttk.Label(heading, text="VODKA", font=("Sans", 18, "bold")).pack(side="left")
+        ttk.Label(heading, text="DXNKEL", font=("Sans", 18, "bold")).pack(side="left")
         ttk.Label(heading, text="LINUX", foreground=orange).pack(side="left", padx=12)
         self.tabs = ttk.Notebook(page)
         self.tabs.pack(fill="both", expand=True)
@@ -353,7 +353,7 @@ class Launcher:
             return
         if action == "compiler" and not messagebox.askokcancel(
                 "Microsoft shader compiler", "Review the Microsoft Windows SDK license before continuing.\n\n"
-                "Download the compiler from Microsoft, verify both checksums and install it beside vodka.exe?"):
+                "Download the compiler from Microsoft, verify both checksums and install it beside dxnkel.exe?"):
             return
         try:
             values = self.persist()
