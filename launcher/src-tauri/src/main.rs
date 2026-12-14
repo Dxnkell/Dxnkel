@@ -3,6 +3,7 @@
 mod bindings;
 mod config;
 mod cpu;
+mod gpu_identity;
 mod hardware;
 mod mods;
 mod pcsetup;
@@ -106,6 +107,14 @@ fn load_when_available(state: &Launcher, waiting: impl FnOnce()) -> Reply<Bootst
 #[tauri::command]
 fn hardware_info() -> hardware::Hardware {
     hardware::detect()
+}
+
+// Additive GPU identity command (Phase 4.4). Separate from hardware_info, which
+// keeps its shape and callers. Returns only real GPU adapters on Windows, or a
+// DetectionUnavailable report where no detection backend exists yet.
+#[tauri::command]
+fn gpu_identity() -> gpu_identity::GpuIdentityReport {
+    gpu_identity::report()
 }
 
 #[tauri::command]
@@ -685,6 +694,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             bootstrap,
             hardware_info,
+            gpu_identity,
             check_path,
             save_config,
             load_settings,

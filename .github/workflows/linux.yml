@@ -16,6 +16,7 @@ on:
       - 'third-party/libdeflate-1.27/**'
       - 'crates/larp-pipeline/**'
       - 'crates/larp-tracy/**'
+      - 'crates/dxnkel-gpu-identity/**'
       - '.github/workflows/linux.yml'
       - 'scripts/bench_summary.py'
       - 'scripts/tests/test_bench_summary.py'
@@ -50,3 +51,5 @@ jobs:
         run: /usr/bin/python3 -B -m unittest discover -v -s scripts/tests -p test_bench_summary.py
       - name: Test paths, decoders and conversion cache on Linux
         run: cargo test --locked --lib -p larp-core -p larp-formats -p larp-pipeline -p larp-deflate -p larp-opus
+      - name: Test the GPU identity crate with serde on Linux
+        run: cargo test --locked -p dxnkel-gpu-identity --features serde

@@ -8,6 +8,15 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+# Optional: JSON (de)serialization of the public model, behind the `serde`
+# feature so the pure model stays dependency-free when it is not needed.
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde"]
+
+[dev-dependencies]
+serde_json = "1"
 
 # Windows-only: the real DXGI/Direct3D 12 adapter enumeration (`detect::dxgi`).
 # The pure model layer has no dependency on any target.

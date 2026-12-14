@@ -35,8 +35,12 @@
 
 pub mod detect;
 
+use std::borrow::Cow;
+
 /// GPU vendor, by PCI vendor id (or adapter name when the id is unknown).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum Vendor {
     Amd,
     Nvidia,
@@ -48,6 +52,8 @@ pub enum Vendor {
 /// anything else (older AMD GCN, NVIDIA Pascal, Intel Gen9, …) is
 /// [`Architecture::Unknown`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum Architecture {
     // AMD
     Rdna2,
@@ -67,6 +73,8 @@ pub enum Architecture {
 
 /// How a classification was reached.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum DetectionConfidence {
     /// The PCI device id matched a verified table.
     Confirmed,
@@ -78,30 +86,51 @@ pub enum DetectionConfidence {
 
 /// Whether a single feature is available. A reason accompanies the two
 /// conditional states.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub enum Support {
     /// Available on this GPU as a hardware/vendor fact.
     Supported,
     /// Not available; the reason says why.
-    Unsupported(&'static str),
+    Unsupported(Cow<'static, str>),
     /// The hardware is eligible, but real availability depends on an SDK, a
     /// driver or a DLL that only the runtime can confirm.
-    NeedsRuntimeCheck(&'static str),
+    NeedsRuntimeCheck(Cow<'static, str>),
     /// Could not be determined (for example an unrecognised GPU).
     Unknown,
+}
+
+impl Support {
+    /// Build an [`Unsupported`](Support::Unsupported) from a static reason,
+    /// keeping call sites that pass a string literal ergonomic while the enum
+    /// stores a [`Cow`] so it can round-trip through serde.
+    #[must_use]
+    pub const fn unsupported(reason: &'static str) -> Self {
+        Support::Unsupported(Cow::Borrowed(reason))
+    }
+
+    /// Build a [`NeedsRuntimeCheck`](Support::NeedsRuntimeCheck) from a static
+    /// reason.
+    #[must_use]
+    pub const fn needs_runtime(reason: &'static str) -> Self {
+        Support::NeedsRuntimeCheck(Cow::Borrowed(reason))
+    }
 }
 
 impl Support {
     /// Whether this is a definite, unconditional support claim. Used by tests
     /// to guard against false positives for runtime-gated features.
     #[must_use]
-    pub fn claims_support(self) -> bool {
+    pub fn claims_support(&self) -> bool {
         matches!(self, Support::Supported)
     }
 }
 
 /// Per-feature support, each field independent of the others.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub struct Capabilities {
     pub fsr_upscaling: Support,
     pub fsr_frame_generation: Support,
@@ -115,6 +144,8 @@ pub struct Capabilities {
 
 /// The classification of a GPU: what it is and how sure we are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub struct GpuClass {
     pub vendor: Vendor,
     pub architecture: Architecture,
@@ -124,6 +155,8 @@ pub struct GpuClass {
 /// A GPU's identity: the inputs it was classified from, its [`GpuClass`] and
 /// its [`Capabilities`].
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
 pub struct GpuIdentity {
     pub pci_vendor_id: u16,
     pub pci_device_id: u16,
@@ -303,7 +336,7 @@ fn name_has_gtx(name: &str) -> bool {
 
 fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities {
     use Architecture::{Ada, Ampere, Blackwell, Rdna2, Rdna3, Rdna4, Turing, Xe2, XeHpg, XeLp};
-    use Support::{NeedsRuntimeCheck, Supported, Unsupported};
+    use Support::Supported;
 
     let known_vendor = !matches!(vendor, Vendor::Unknown);
 
@@ -314,48 +347,48 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
         (Supported, Supported)
     } else {
         let why = "GPU not recognised; FSR normally runs on any Direct3D 12 GPU";
-        (NeedsRuntimeCheck(why), NeedsRuntimeCheck(why))
+        (Support::needs_runtime(why), Support::needs_runtime(why))
     };
 
     // DLSS: NVIDIA only, and never a definite claim from the model layer.
     let nvidia = matches!(vendor, Vendor::Nvidia);
     let dlss_frame_generation = if !nvidia {
-        Unsupported("Requires an NVIDIA GeForce RTX 40-series or newer GPU")
+        Support::unsupported("Requires an NVIDIA GeForce RTX 40-series or newer GPU")
     } else {
         match arch {
             Ada | Blackwell => {
-                NeedsRuntimeCheck("Hardware-eligible; confirmed at runtime by Streamline")
+                Support::needs_runtime("Hardware-eligible; confirmed at runtime by Streamline")
             }
             Turing | Ampere => {
-                Unsupported("DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU")
+                Support::unsupported("DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU")
             }
-            _ => NeedsRuntimeCheck("NVIDIA GPU; generation unknown, confirmed at runtime"),
+            _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),
         }
     };
     let dlss_multi_frame_generation = if !nvidia {
-        Unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
+        Support::unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
     } else {
         match arch {
             Blackwell => {
-                NeedsRuntimeCheck("Hardware-eligible (RTX 50); confirmed at runtime by Streamline")
+                Support::needs_runtime("Hardware-eligible (RTX 50); confirmed at runtime by Streamline")
             }
             Turing | Ampere | Ada => {
-                Unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
+                Support::unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
             }
-            _ => NeedsRuntimeCheck("NVIDIA GPU; generation unknown, confirmed at runtime"),
+            _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),
         }
     };
     let dlss_neural_rendering = if !nvidia {
-        Unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
+        Support::unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
     } else {
         match arch {
-            Blackwell => NeedsRuntimeCheck(
+            Blackwell => Support::needs_runtime(
                 "RTX 50 plus a signed nvngx_dlssnr.dll required; off by default",
             ),
             Turing | Ampere | Ada => {
-                Unsupported("Neural Rendering requires a GeForce RTX 50-series GPU")
+                Support::unsupported("Neural Rendering requires a GeForce RTX 50-series GPU")
             }
-            _ => NeedsRuntimeCheck("NVIDIA GPU; generation unknown, confirmed at runtime"),
+            _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),
         }
     };
 
@@ -364,9 +397,9 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
     let xess_upscaling = if known_vendor {
         Supported
     } else {
-        NeedsRuntimeCheck("GPU not recognised")
+        Support::needs_runtime("GPU not recognised")
     };
-    let xess_frame_generation = NeedsRuntimeCheck(
+    let xess_frame_generation = Support::needs_runtime(
         "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise",
     );
 
@@ -375,23 +408,23 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
     let ray_tracing = match vendor {
         Vendor::Amd => match arch {
             Rdna2 | Rdna3 | Rdna4 => Supported,
-            _ => NeedsRuntimeCheck("Confirmed at runtime by the Direct3D 12 feature check"),
+            _ => Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check"),
         },
         Vendor::Nvidia => {
             if name_has_gtx(name) {
-                Unsupported("GeForce GTX GPUs have no hardware ray tracing")
+                Support::unsupported("GeForce GTX GPUs have no hardware ray tracing")
             } else if name_has_rtx(name) || matches!(arch, Ampere | Ada | Blackwell) {
                 Supported
             } else {
-                NeedsRuntimeCheck("Confirmed at runtime by the Direct3D 12 feature check")
+                Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check")
             }
         }
         Vendor::Intel => match arch {
             XeHpg | Xe2 => Supported,
-            XeLp => Unsupported("Intel integrated (Xe-LP) GPUs have no hardware ray tracing"),
-            _ => NeedsRuntimeCheck("Confirmed at runtime by the Direct3D 12 feature check"),
+            XeLp => Support::unsupported("Intel integrated (Xe-LP) GPUs have no hardware ray tracing"),
+            _ => Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check"),
         },
-        Vendor::Unknown => NeedsRuntimeCheck("Confirmed at runtime by the Direct3D 12 feature check"),
+        Vendor::Unknown => Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check"),
     };
 
     Capabilities {
