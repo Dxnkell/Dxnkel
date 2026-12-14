@@ -44,6 +44,8 @@ try {
             '-p', 'larp-gpu', '-p', 'larp-shader', '-p', 'larp-hle', '-p', 'larp-game', '-p', 'larp-ultrawide'
         )
         Invoke-Check $cargo @('test', '--locked', '-p', 'larp')
+        # GPU identity crate: pure model, Windows DXGI detection and serde.
+        Invoke-Check $cargo @('test', '--locked', '-p', 'dxnkel-gpu-identity', '--features', 'serde')
     }
 
     if ($Scope -ne 'Runtime') {
