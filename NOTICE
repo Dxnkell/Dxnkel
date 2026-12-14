@@ -1,0 +1,21 @@
+Dxnkel
+Copyright (C) 2026 Dxnkel
+
+Dxnkel is a modified version of VODKA by skuza and its contributors
+(https://github.com/skuza-oss/vodka), based on VODKA v0.7.1, commit
+0585b4086b34ce767e0e2e16274ddab240ceba9a.
+
+VODKA builds on VIctory, larp (CNF build), LarpCity, VI-Ultrawide, OceanDrive,
+Darner, GIMZZY, Tequila and many other projects and contributors. Their
+copyrights and notices are retained; see docs/VODKA-README.md ("License and
+credits"), CHANGELOG.md, licenses/ and third-party/.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See LICENSE.
+
+Changes in Dxnkel relative to VODKA v0.7.1:
+- 2026-12-14: experimental 90 and 120 FPS frame-rate caps
+  (crates/larp-game/src/settings.rs, launcher/src/controls.ts,
+  linux/launcher.py).
