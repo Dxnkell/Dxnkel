@@ -78,7 +78,7 @@ fn incomplete_promoted_replacement_falls_back_to_translation() {
     // The loader reads its folder once per process. Exercise the same compiled
     // shader with an old updater's file set, then each partial and complete set.
     let check = |complete: bool| {
-        let result = Command::new(env!("CARGO_BIN_EXE_vodka"))
+        let result = Command::new(env!("CARGO_BIN_EXE_dxnkel"))
             .env("LARP_SHADER_REPLACE", &dir)
             .env("LARP_LOG", "info")
             .env_remove("LARP_LOG_FILE")
