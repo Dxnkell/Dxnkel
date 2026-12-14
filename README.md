@@ -38,6 +38,20 @@ reflex = on
 
 A higher base rate gives lower latency and fewer artifacts.
 
+## Settings
+
+`crates/larp-game/src/settings.rs` is the one definition of every setting: its key, choices,
+environment variable and default. The runtime applies it, the Windows launcher's backend lists it,
+and `crates/dxnkel-config` generates the launchers' copies from it. After adding or changing a
+setting, run:
+
+```bash
+cargo run -p dxnkel-config -- generate   # writes launcher/src/generated/settings-schema.ts and the block in linux/launcher.py
+cargo run -p dxnkel-config -- validate path/to/settings.ini   # lists lines the runtime would ignore
+```
+
+`cargo test -p dxnkel-config` fails while a generated copy is out of date.
+
 ## Setup, building and troubleshooting
 
 The upstream documentation applies unchanged: see [docs/VODKA-README.md](docs/VODKA-README.md),
