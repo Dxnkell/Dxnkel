@@ -358,7 +358,13 @@ mod tests {
 
     #[test]
     fn ordinary_local_model_is_pinned_and_still_requires_a_signature() {
-        let root = std::env::temp_dir().join(format!("larp-nr-path-{}", std::process::id()));
+        // Next to the test binary, not the temp dir: a CI runner's temp can sit
+        // behind a junction, which local_copy rightly refuses. The binary's own
+        // path is a local, non-redirected location, as the sibling test relies on.
+        let root = std::env::current_exe()
+            .unwrap()
+            .with_file_name(format!("larp-nr-path-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir(&root).unwrap();
         let path = root.join(RUNTIME);
         std::fs::write(&path, b"unsigned model").unwrap();
