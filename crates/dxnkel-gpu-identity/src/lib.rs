@@ -28,7 +28,12 @@
 //! - **An unrecognised GPU stays [`Vendor::Unknown`] / [`Architecture::Unknown`]**
 //!   and is given safe, conservative capabilities.
 
-#![forbid(unsafe_code)]
+// The model layer below contains no `unsafe`, and `deny` keeps it that way.
+// Only the Windows-only `detect::dxgi` FFI module opts back in locally with
+// `#[allow(unsafe_code)]`; no other module may.
+#![deny(unsafe_code)]
+
+pub mod detect;
 
 /// GPU vendor, by PCI vendor id (or adapter name when the id is unknown).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

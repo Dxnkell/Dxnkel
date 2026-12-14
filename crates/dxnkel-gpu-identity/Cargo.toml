@@ -9,5 +9,16 @@ publish.workspace = true
 
 [dependencies]
 
+# Windows-only: the real DXGI/Direct3D 12 adapter enumeration (`detect::dxgi`).
+# The pure model layer has no dependency on any target.
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D12",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+] }
+
 [lints]
 workspace = true

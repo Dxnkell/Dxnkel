@@ -179,6 +179,9 @@ dependencies = [
 [[package]]
 name = "dxnkel-gpu-identity"
 version = "0.1.0"
+dependencies = [
+ "windows",
+]
 
 [[package]]
 name = "find-msvc-tools"
