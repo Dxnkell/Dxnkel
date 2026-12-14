@@ -77,16 +77,20 @@ fn incomplete_promoted_replacement_falls_back_to_translation() {
 
     // The loader reads its folder once per process. Exercise the same compiled
     // shader with an old updater's file set, then each partial and complete set.
+    // Read the log from a file: its layer is plain text, while stderr carries
+    // ANSI colour that would break the substring checks below. Keep it beside
+    // the folder, not in it, so the loader never scans it.
+    let log_path = dir.with_extension("log");
     let check = |complete: bool| {
         let result = Command::new(env!("CARGO_BIN_EXE_dxnkel"))
             .env("LARP_SHADER_REPLACE", &dir)
             .env("LARP_LOG", "info")
-            .env_remove("LARP_LOG_FILE")
+            .env("LARP_LOG_FILE", &log_path)
             .arg("translate")
             .arg(root.join("tests"))
             .output()
             .unwrap();
-        let log = String::from_utf8_lossy(&result.stderr);
+        let log = fs::read_to_string(&log_path).unwrap();
         assert!(result.status.success(), "{log}");
         let summary = log.lines().find(|line| line.contains("shader replacements: folder read")).unwrap();
         if complete {
@@ -109,4 +113,5 @@ fn incomplete_promoted_replacement_falls_back_to_translation() {
     }
     check(true);
     fs::remove_dir_all(dir).unwrap();
+    let _ = fs::remove_file(log_path);
 }
