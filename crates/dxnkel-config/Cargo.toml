@@ -1,0 +1,16 @@
+[package]
+name = "dxnkel-config"
+description = "One settings schema for the runtime, the launchers and the tools: validation of settings.ini and generated TypeScript and Python definitions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The authoritative schema: `larp_game::settings::SETTINGS`, which the runtime
+# and the Windows launcher's backend already read.
+larp-game.workspace = true
+
+[lints]
+workspace = true

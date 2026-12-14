@@ -1,4 +1,5 @@
 import type { Definition, LaunchOptions, PathCheckState, Paths, ProcessKind, SettingsTab } from './types'
+import { SETTINGS_SCHEMA } from './generated/settings-schema.ts'
 
 const requiredPaths: Record<ProcessKind, (keyof Paths)[]> = {
   play: ['gameDir', 'larpExe', 'dataDir', 'cacheDir'],
@@ -29,10 +30,10 @@ export const pathFields: PathFieldMeta[] = [
   },
   {
     key: 'larpExe',
-    label: 'VODKA Core (vodka.exe)',
-    shortLabel: 'vodka.exe',
+    label: 'DXNKEL Core (dxnkel.exe)',
+    shortLabel: 'dxnkel.exe',
     ext: 'exe',
-    help: 'Path to vodka.exe',
+    help: 'Path to dxnkel.exe',
   },
   {
     key: 'dataDir',
@@ -590,14 +591,10 @@ export const segmentedTitleControls: Record<string, SegmentedOption[]> = {
     { value: 'default', label: 'Borderless', matches: ['default', 'borderless'] },
     { value: 'windowed', label: 'Windowed' },
   ],
+  // The caps are numbers, shown as they are: from the settings schema.
   frame_rate: [
     { value: 'default', label: 'Auto' },
-    { value: '20', label: '20' },
-    { value: '30', label: '30' },
-    { value: '40', label: '40' },
-    { value: '60', label: '60' },
-    { value: '90', label: '90' },
-    { value: '120', label: '120' },
+    ...SETTINGS_SCHEMA.frame_rate.choices.map(value => ({ value, label: value })),
   ],
   upscaler: [
     { value: 'default', label: 'Auto' },
