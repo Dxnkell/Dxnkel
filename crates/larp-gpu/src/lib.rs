@@ -20,6 +20,7 @@ mod submitahead;
 pub mod framewaits;
 #[cfg(feature = "aftermath")]
 mod aftermath;
+mod bench;
 mod allocators;
 mod askwhy;
 mod texheap;
