@@ -36,7 +36,9 @@ frame_generation = 3x
 reflex = on
 ```
 
-A higher base rate gives lower latency and fewer artifacts.
+A higher base rate gives lower latency and fewer artifacts. For 60, 90 and 120 FPS profiles per
+GPU vendor (NVIDIA, AMD Radeon, Intel Arc) and the checks to run at higher rates, see
+[docs/fps-profiles.md](docs/fps-profiles.md).
 
 ## Setup, building and troubleshooting
 
