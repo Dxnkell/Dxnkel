@@ -40,6 +40,28 @@ A higher base rate gives lower latency and fewer artifacts. For 60, 90 and 120 F
 GPU vendor (NVIDIA, AMD Radeon, Intel Arc) and the checks to run at higher rates, see
 [docs/fps-profiles.md](docs/fps-profiles.md).
 
+## Benchmark recording
+
+Set `LARP_BENCH_CSV` to a file path before starting the game to record what the F9 panel measures,
+whether the panel is shown or not:
+
+```powershell
+$env:LARP_BENCH_CSV = 'C:\bench\native-60.csv'
+.\dxnkel.exe run 'F:\Games\Xbox Series Title\game_scarlett_master.exe' --execute --console series-s
+```
+
+`native-60.csv` gets one row a second: rendered (real) and presented frame rates and the generated
+rate between them, frame time, the card's busy share by the layer's count, CPU use, card memory and
+the frame generator. `native-60.frames.csv` gets every rendered frame's time. Summarize and compare
+runs, leaving out a warm-up:
+
+```bash
+python -B scripts/bench_summary.py native-60.csv fg-2x.csv native-120.csv --skip 15
+```
+
+Input latency is not recorded; measure it with NVIDIA FrameView (the layer sends Reflex markers) or
+a high-speed camera. The variable does not invalidate the pipeline cache.
+
 ## Settings
 
 `crates/larp-game/src/settings.rs` is the one definition of every setting: its key, choices,

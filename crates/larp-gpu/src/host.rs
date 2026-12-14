@@ -15324,6 +15324,7 @@ impl Meter {
         self.plots.frame();
         crate::list::thin_frame(now);
         crate::overlay::perf::frame();
+        crate::bench::frame();
         crate::cardzones::frame();
         let elapsed = self.since.elapsed();
         if elapsed < std::time::Duration::from_secs(1) {
@@ -15454,7 +15455,9 @@ impl Meter {
         crate::skinstat::line(frames);
         #[cfg(feature = "diagnostics")]
         crate::nullviews::line(frames);
-        crate::overlay::perf::second(card_clock_line(frames, ms), copy_mb);
+        let busy = card_clock_line(frames, ms);
+        crate::overlay::perf::second(busy, copy_mb);
+        crate::bench::second(elapsed.as_secs_f64(), fps, busy);
         crate::hostmem::second();
         crate::heaps::second();
         crate::heapfeed::line(frames);

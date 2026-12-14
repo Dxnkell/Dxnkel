@@ -34,3 +34,5 @@ Changes in Dxnkel relative to VODKA v0.7.1:
 - 2026-12-14: the launcher offers only the DLSS frame generation multipliers
   the GeForce generation supports (launcher/src/runtimePlan.ts,
   launcher/src/main.ts).
+- 2026-12-14: benchmark recording with LARP_BENCH_CSV
+  (crates/larp-gpu/src/bench.rs) and scripts/bench_summary.py.

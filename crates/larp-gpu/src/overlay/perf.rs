@@ -90,6 +90,12 @@ pub(crate) fn presented() {
     PRESENTS.fetch_add(1, Ordering::Relaxed);
 }
 
+/// Presents so far, with the frames Streamline's frame generation added
+/// ([`crate::bench`] takes differences of it).
+pub(crate) fn presents_total() -> u64 {
+    PRESENTS.load(Ordering::Relaxed)
+}
+
 /// Frames shown by a present beyond the one it was given: those Streamline's
 /// frame generation adds to it.
 pub(crate) fn presented_more(n: u64) {
