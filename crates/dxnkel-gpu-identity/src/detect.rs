@@ -11,8 +11,8 @@
 //! as the pure function [`classify_adapter`], tested on all platforms with
 //! simulated DXGI descriptors ([`RawAdapter`]). The actual, `unsafe` DXGI
 //! enumeration that fills a [`RawAdapter`] from a real adapter is Windows-only
-//! and lives in a `dxgi` submodule; it is the only code in this crate that is
-//! allowed to use `unsafe`.
+//! and lives in the [`dxgi`] submodule; it is the only code in this crate that
+//! is allowed to use `unsafe`.
 //!
 //! Rules this layer keeps:
 //!
@@ -31,6 +31,9 @@
 //!   `NeedsRuntimeCheck`); this layer never upgrades them.
 
 use crate::GpuIdentity;
+
+#[cfg(windows)]
+pub mod dxgi;
 
 /// Microsoft Basic Render Driver (WARP): a software rasteriser, not a GPU.
 const WARP_VENDOR_ID: u16 = 0x1414;
