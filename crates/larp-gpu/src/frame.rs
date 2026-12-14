@@ -106,8 +106,7 @@ impl FrameClock {
             self.live = None;
             return;
         };
-        let us = (1_000_000u64 + u64::from(fps) / 2) / u64::from(fps);
-        let interval = Duration::from_micros(us);
+        let interval = interval_of(fps);
         // The title reads the previous value just before committing the
         // changed settings block. Absorb stale requests for four frames (#219).
         self.live = Some((interval, frame.saturating_add(4)));
@@ -127,12 +126,21 @@ impl FrameClock {
         }
         // Adapted from @Anon0ne's #1073. Series S can request 60 Hz for a
         // configured 40 FPS at boot and on later display commits (#1023).
+        // The title can keep asking for 16,667 us after accepting a cap above
+        // 60 (docs/cpu-replay.md), which would hold a 90 or 120 cap at 60.
+        // Its own requests for longer intervals (30 FPS scenes) still apply.
         match asked_us {
             16_667 if self.configured_fps == Some(40) => Duration::from_micros(25_000),
+            16_667 if let Some(fps) = self.configured_fps.filter(|&f| f > 60) => interval_of(fps),
             0 => SIXTIETH,
             us => Duration::from_micros(u64::from(us)),
         }
     }
+}
+
+/// A frame every `1 / fps` seconds, rounded to the microsecond.
+fn interval_of(fps: u32) -> Duration {
+    Duration::from_micros((1_000_000u64 + u64::from(fps) / 2) / u64::from(fps))
 }
 
 fn clock() -> std::sync::MutexGuard<'static, FrameClock> {
@@ -414,5 +422,25 @@ mod tests {
         clock.apply(None, Some(40), 304);
         assert_eq!(clock.effective_interval_us(16_667, 304), Duration::from_millis(25));
         assert_eq!(clock.effective_interval_us(16_667, 309), SIXTIETH);
+    }
+
+    #[test]
+    fn caps_above_60_replace_only_the_titles_sixtieth_request() {
+        for (fps, us) in [(90, 11_111), (120, 8_333)] {
+            let clock = FrameClock { configured_fps: Some(fps), ..Default::default() };
+            assert_eq!(clock.effective_interval_us(16_667, 0), Duration::from_micros(us));
+            assert_eq!(clock.effective_interval_us(16_667, 500), Duration::from_micros(us));
+            // The title's own slower scenes and other requests stay as asked.
+            for asked in [8_333, 25_000, 33_333] {
+                assert_eq!(clock.effective_interval_us(asked, 500), Duration::from_micros(u64::from(asked)));
+            }
+            assert_eq!(clock.effective_interval_us(0, 1), SIXTIETH);
+        }
+        let mut clock = FrameClock::default();
+        clock.apply(Some(120), None, 10);
+        assert_eq!(clock.timer.as_ref().unwrap().interval, Duration::from_micros(8_333));
+        assert_eq!(clock.effective_interval_us(16_667, 100), Duration::from_micros(8_333));
+        clock.apply(Some(60), None, 200);
+        assert_eq!(clock.effective_interval_us(16_667, 300), SIXTIETH);
     }
 }
