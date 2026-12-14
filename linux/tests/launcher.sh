@@ -203,7 +203,7 @@ grep -Fxq '' "$RECORD.log-path"
 grep -Fq 'Skipping non-regular DXNKEL log' "$scratch/notice"
 unlink "$LARP_LINUX_CACHE/last-run.log"
 printf keep > "$LARP_LINUX_CACHE/last-run.log"
-LARP_LOG_FILE= bash "$run" --config 2> "$scratch/notice"
+LARP_LOG_FILE='' bash "$run" --config 2> "$scratch/notice"
 grep -Fxq '' "$RECORD.log-path"
 grep -Fxq keep "$LARP_LINUX_CACHE/last-run.log"
 [[ $(< "$scratch/notice") != *last-run.log* ]]
