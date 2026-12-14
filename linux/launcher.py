@@ -26,6 +26,8 @@ SETTINGS_SCHEMA = {
     "upscaler_sharpening": {"env": "LARP_SHARPENING", "choices": ("off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1"), "default_detail": "0.2", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
     "upscaler_sharpener": {"env": "LARP_SHARPENER", "choices": ("rcas", "cas"), "default_detail": "rcas", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
     "ray_reconstruction": {"env": "LARP_RR", "choices": ("off", "on"), "default_detail": "off", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
+    "neural_rendering": {"env": None, "choices": ("off", "on"), "default_detail": "off", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
+    "neural_rendering_scale": {"env": None, "choices": ("100%", "75%", "50%"), "default_detail": "100%", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
     "frame_generation": {"env": "LARP_FRAME_GENERATION", "choices": ("off", "2x", "3x", "4x"), "default_detail": "off", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
     "frame_generator": {"env": "LARP_FRAME_GENERATOR", "choices": ("dlss", "fsr", "xess"), "default_detail": "DLSS where the card has it, else FSR", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
     "reflex": {"env": "LARP_REFLEX", "choices": ("off", "on", "boost"), "default_detail": "on", "advanced": False, "launch_only": False, "ini_only": False, "applies": "now"},
