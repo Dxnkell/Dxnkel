@@ -431,12 +431,22 @@ pub const SETTINGS: &[Setting] = &[
         key: "frame_rate",
         page: Page::Picture,
         label: "Frame-rate cap",
-        about: "Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.",
+        about: "Frames a second the title aims for: the frame interval it asks for and the least step of its game clock. 90 and 120 are experimental: the console title was built for 60 or less, so check physics, scripted sequences and minigames.",
         // video.frameRateLimit: frame_settings_apply_display_q makes the
         // target interval and the game timer's least step from it at
         // every apply.
         target: field(0x660, Kind::U32),
-        choices: &[c("20", 20.0), c("30", 30.0), c("40", 40.0), c("60", 60.0)],
+        // 90 and 120 are experimental: the pacing in `larp_gpu::frame`
+        // handles any interval, but the title's own clock was tuned for
+        // 60 or less on console.
+        choices: &[
+            c("20", 20.0),
+            c("30", 30.0),
+            c("40", 40.0),
+            c("60", 60.0),
+            c("90", 90.0),
+            c("120", 120.0),
+        ],
         when: When::Now,
         env: Some("LARP_FRAME_RATE"),
     },
