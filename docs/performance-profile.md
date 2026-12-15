@@ -79,14 +79,14 @@ compilation), **PACE** (frame pacing / latency).
 
 | Vendor | Candidate | Switch / knob | Watch | Status |
 |---|---|---|---|---|
-| AMD RDNA 2/3/4 | Async compute overlap | `LARP_ASYNC_COMPUTE=0` vs default | real FPS, p99 | NOT RUN — HARDWARE REQUIRED |
-| AMD RDNA 2/3/4 | Kept-mips cap on 8 GB / 16 GB cards | `LARP_KEPT_MIPS_MB` | vram_used_mb_max, p99 | NOT RUN — HARDWARE REQUIRED |
-| AMD RDNA 2/3/4 | Submit ahead | `LARP_SUBMIT_AHEAD=1` | CPU-bound real FPS, p99 | NOT RUN — HARDWARE REQUIRED |
-| AMD | Shader cache cold/warm | clear cache folder | start time, first-minute p99 | NOT RUN — HARDWARE REQUIRED |
-| NVIDIA | Reflex on/off | `reflex` setting | p99, latency (FrameView) | NOT RUN — HARDWARE REQUIRED |
-| NVIDIA RTX 40/50 | DLSS FG pacing | `frame_generation` | present-interval p99 | NOT RUN — HARDWARE REQUIRED |
-| Intel Arc | XeSS FG multiplier | `LARP_XESS_FG=2..4` | present-interval p99, artifacts | NOT RUN — HARDWARE REQUIRED |
-| All | Upload arena / residency flags | `perf_flags.rs` switches | hitching (p99.9), RAM | NOT RUN — HARDWARE REQUIRED |
+| AMD RDNA 2/3/4 | Async compute overlap | `LARP_ASYNC_COMPUTE=0` vs default | real FPS, p99 | NOT RUN — REAL HARDWARE REQUIRED |
+| AMD RDNA 2/3/4 | Kept-mips cap on 8 GB / 16 GB cards | `LARP_KEPT_MIPS_MB` | vram_used_mb_max, p99 | NOT RUN — REAL HARDWARE REQUIRED |
+| AMD RDNA 2/3/4 | Submit ahead | `LARP_SUBMIT_AHEAD=1` | CPU-bound real FPS, p99 | NOT RUN — REAL HARDWARE REQUIRED |
+| AMD | Shader cache cold/warm | clear cache folder | start time, first-minute p99 | NOT RUN — REAL HARDWARE REQUIRED |
+| NVIDIA | Reflex on/off | `reflex` setting | p99, latency (FrameView) | NOT RUN — REAL HARDWARE REQUIRED |
+| NVIDIA RTX 40/50 | DLSS FG pacing | `frame_generation` | present-interval p99 | NOT RUN — REAL HARDWARE REQUIRED |
+| Intel Arc | XeSS FG multiplier | `LARP_XESS_FG=2..4` | present-interval p99, artifacts | NOT RUN — REAL HARDWARE REQUIRED |
+| All | Upload arena / residency flags | `perf_flags.rs` switches | hitching (p99.9), RAM | NOT RUN — REAL HARDWARE REQUIRED |
 
 A change that helps one vendor and hurts another must be made conditional on
 the vendor (or driver) and, if in doubt, off by default.
@@ -148,8 +148,8 @@ with its tested default, so the launcher and runtime cannot diverge.
 
 | Vendor | Real FPS | Frame generation | 1% low / p99 | VRAM / RAM |
 |---|---|---|---|---|
-| AMD | NOT RUN — HARDWARE REQUIRED | NOT RUN | NOT RUN | NOT RUN |
-| NVIDIA | NOT RUN — HARDWARE REQUIRED | NOT RUN | NOT RUN | NOT RUN |
-| Intel | NOT RUN — HARDWARE REQUIRED | NOT RUN | NOT RUN | NOT RUN |
+| AMD | NOT RUN — REAL HARDWARE REQUIRED | NOT RUN | NOT RUN | NOT RUN |
+| NVIDIA | NOT RUN — REAL HARDWARE REQUIRED | NOT RUN | NOT RUN | NOT RUN |
+| Intel | NOT RUN — REAL HARDWARE REQUIRED | NOT RUN | NOT RUN | NOT RUN |
 
 No FPS gain is claimed.

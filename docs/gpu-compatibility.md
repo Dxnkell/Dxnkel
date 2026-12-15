@@ -57,7 +57,7 @@ launcher's Python port (Linux CI), held in lockstep.
 
 ## 3. Per-vendor matrices (real hardware)
 
-Every "Result" cell below is **NOT RUN — HARDWARE REQUIRED**: no physical GPU
+Every "Result" cell below is **NOT RUN — REAL HARDWARE REQUIRED**: no physical GPU
 was available. The other columns state what the code requires.
 
 ### AMD

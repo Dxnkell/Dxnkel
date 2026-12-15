@@ -14,7 +14,7 @@ _Last updated: 2026-12-15 (Phase 4.7 branch ready; Phase 5 branch prepared)._
 
 Rules in force: one branch and one PR per phase; separate commits; merge only
 when **both** Windows and Linux CI are green; never report simulated tests as
-real-hardware tests (`NOT RUN — HARDWARE REQUIRED`); never claim unmeasured
+real-hardware tests (`NOT RUN — REAL HARDWARE REQUIRED`); never claim unmeasured
 FPS gains; do not touch original game files, DRM/licensing
 (`larp-hle/src/modules/xstore.rs`), or bundle NVIDIA DLLs; do not mass-format
 upstream crates (they are not rustfmt-clean upstream).
@@ -71,7 +71,7 @@ languages); `3481f90` `docs/gpu-compatibility.md`. One open issue: launcher
 Commits: `8ad2182` `scripts/bench_ab.py` + bench summary additions (p95,
 p99.9, shared memory, sources, unmeasured), Linux CI runs `test_bench_*.py`;
 `ee0bbef` `docs/performance-profile.md`. No runtime optimization applied, no
-FPS claim: everything performance-related is NOT RUN — HARDWARE REQUIRED.
+FPS claim: everything performance-related is NOT RUN — REAL HARDWARE REQUIRED.
 
 ## Next steps
 
