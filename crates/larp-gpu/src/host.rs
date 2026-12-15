@@ -1989,6 +1989,62 @@ mod device_startup_tests {
     }
 }
 
+/// The adapter the runtime selected, as one line the launchers parse
+/// (`runtime adapter: vendor=... device=... luid=... vram_mib=...
+/// shared_mib=... driver=... name=...`). The LUID is DXGI's
+/// `AdapterLuid` as `HighPart:LowPart` in hex, the same form the GPU identity
+/// crate reports, so a launcher can match it to a detected adapter exactly.
+/// `uma` and `reason` say why it was chosen, following [`prefer_discrete`]:
+/// a non-UMA adapter is the first discrete one in the order tried that
+/// passed [`checked_device`]; a UMA adapter is chosen only when no discrete
+/// one passed. The name comes last because it may contain spaces. It changes
+/// nothing about the selection.
+fn runtime_adapter_line(desc: &DXGI_ADAPTER_DESC1, uma: Option<bool>, umd_version: Option<u64>) -> String {
+    let driver = umd_version.map_or_else(
+        || "unknown".to_owned(),
+        |v| format!("{}.{}.{}.{}", v >> 48, (v >> 32) & 0xffff, (v >> 16) & 0xffff, v & 0xffff),
+    );
+    let (uma, reason) = match uma {
+        Some(false) => ("false", "discrete"),
+        Some(true) => ("true", "integrated-fallback"),
+        None => ("unknown", "unknown"),
+    };
+    let description = String::from_utf16_lossy(&desc.Description);
+    format!(
+        "runtime adapter: vendor={:#06x} device={:#06x} luid={:08x}:{:08x} vram_mib={} shared_mib={} uma={} \
+         reason={} driver={} name={}",
+        desc.VendorId,
+        desc.DeviceId,
+        desc.AdapterLuid.HighPart as u32,
+        desc.AdapterLuid.LowPart,
+        desc.DedicatedVideoMemory >> 20,
+        desc.SharedSystemMemory >> 20,
+        uma,
+        reason,
+        driver,
+        description.trim_end_matches('\0').trim(),
+    )
+}
+
+#[test]
+fn runtime_adapter_line_is_machine_readable() {
+    let mut desc = DXGI_ADAPTER_DESC1 { VendorId: 0x10de, DeviceId: 0x2786, ..Default::default() };
+    for (slot, unit) in desc.Description.iter_mut().zip("NVIDIA GeForce RTX 4070".encode_utf16()) {
+        *slot = unit;
+    }
+    desc.AdapterLuid.HighPart = 0;
+    desc.AdapterLuid.LowPart = 0xd1f3;
+    desc.DedicatedVideoMemory = 12 << 30;
+    desc.SharedSystemMemory = 16 << 30;
+    assert_eq!(
+        runtime_adapter_line(&desc, Some(false), Some(0x0020_000f_17d6_17d6)),
+        "runtime adapter: vendor=0x10de device=0x2786 luid=00000000:0000d1f3 vram_mib=12288 shared_mib=16384 \
+         uma=false reason=discrete driver=32.15.6102.6102 name=NVIDIA GeForce RTX 4070"
+    );
+    assert!(runtime_adapter_line(&desc, Some(true), None).contains(" uma=true reason=integrated-fallback driver=unknown name="));
+    assert!(runtime_adapter_line(&desc, None, None).contains(" uma=unknown reason=unknown "));
+}
+
 // Reject WARP even when a driver reports it without the software flag.
 fn hardware_adapter(desc: &DXGI_ADAPTER_DESC1) -> bool {
     desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0
@@ -2312,6 +2368,23 @@ fn create(usage: HostUse) -> Result<Host, DeviceFailure> {
             vram_mib = desc.DedicatedVideoMemory >> 20,
             rdna2,
             "host device: selected hardware adapter"
+        );
+        // One machine-readable line for the launchers' GPU panels: which
+        // adapter the runtime really uses (Phase 5.1). Information only.
+        // Why this adapter: `prefer_discrete` takes a UMA one only when no
+        // discrete adapter passed `checked_device`. A read-only query on the
+        // selected device; the selection itself is unchanged.
+        // SAFETY: a plain query into a struct of its size, for node zero.
+        let uma = {
+            let mut arch = D3D12_FEATURE_DATA_ARCHITECTURE1::default();
+            device
+                .CheckFeatureSupport(D3D12_FEATURE_ARCHITECTURE1, (&raw mut arch).cast(), size_of_val(&arch) as u32)
+                .ok()
+                .map(|()| arch.UMA.as_bool())
+        };
+        tracing::info!(
+            "{}",
+            runtime_adapter_line(&desc, uma, selected.CheckInterfaceSupport(&IDXGIDevice::IID).ok().map(|v| v as u64))
         );
         if nvidia {
             if usage.needs_streamline(crate::xefg::on()) {
