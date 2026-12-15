@@ -94,17 +94,32 @@ Local: frontend 112/112, Linux launcher 41/41 under xvfb, crate tests, larp-gpu
 `features = ["pure"]` — never commit those two edits). The host.rs unit test
 runs only on Windows CI.
 
-### Stages 2–5
+**Merged:** PR #15 → `main` as `4ef49b4` after Windows CI (run 49530854218:
+host.rs test ok, frontend 112, launcher 196) and Linux CI (run 49530854222:
+Linux launcher 41) both passed. The first Windows run failed on CRLF checkout in
+the host.rs lock tests; fixed in `b9d569f`.
+
+### Stages 2–5 (branch `claude/gpu-hardware-validation`)
 
 No physical GPU and no game files exist in this environment. Stage 2 real
 tests, stage 3 A/B runs and stage 4 measured optimizations are **NOT RUN —
 REAL HARDWARE REQUIRED / BLOCKED**; stage 5 can only be analysed from the code.
 Do not apply optimizations without accepted A/B runs.
 
+- `scripts/hw_report.py` records the test environment (GPU, PCI ID, driver,
+  CPU, RAM, VRAM, display, game build, DXNKEL commit) as JSON for every hardware
+  or A/B run; it reports `physical_gpu_present: false` here.
+- `docs/hardware-validation.md`: per-vendor tables, every row
+  `NOT RUN — REAL HARDWARE REQUIRED`; stage 3 BLOCKED; stage 4 nothing applied.
+- `docs/native-120-analysis.md`: one simulation tick per rendered frame
+  (`ingame_tick`), so 60 Hz simulation with 120 Hz rendering is not possible;
+  native 120 is the experimental cap; frame generation is the recommended route.
+
 ## Next steps
 
-1. Push `claude/runtime-gpu-sync`, open its PR, merge only with both CIs green.
-2. Stage 2 preparation (test-environment recorder, per-vendor result tables).
+1. Merge the stage 2–5 PR only with both CIs green.
+2. On real hardware: run `scripts/hw_report.py`, then A1→B1→A2→B2 with
+   `scripts/bench_ab.py`, and fill `docs/hardware-validation.md`.
 3. On real hardware: `docs/gpu-compatibility.md` §5, `docs/performance-profile.md`
    §9, and the `runtime adapter:` line check in `docs/runtime-gpu-selection.md` §6.
 

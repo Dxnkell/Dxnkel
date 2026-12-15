@@ -20,6 +20,7 @@ on:
       - '.github/workflows/linux.yml'
       - 'scripts/bench_summary.py'
       - 'scripts/bench_ab.py'
+      - 'scripts/hw_report.py'
       - 'scripts/tests/test_bench_*.py'
       - 'apps/larp/src/main.rs'
       - 'scripts/build-release.ps1'
