@@ -64,8 +64,9 @@ work this is. **KEEP.**
 | License | `LICENSE` | GPL-3.0-or-later text |
 | Attribution notice | `NOTICE` | Upstream copyright |
 | Upstream readme | `docs/VODKA-README.md` | Preserved original project readme |
-| README fork line | `README.md` | "builds on the VODKA … codebase" — see §6 DECISION |
-| Sidebar attribution pill | `launcher/src/main.ts` `.wordmark-by` | "VODKA by skuza" — see §6 DECISION |
+| License | `LICENSE` | GPL-3.0-or-later full text |
+| Attribution notice | `NOTICE` | Upstream copyright — the legally required credit now lives **only** here + `LICENSE` + source headers, not in the app UI |
+| Upstream readme | `docs/VODKA-README.md` | Preserved original project readme |
 
 ---
 
@@ -98,35 +99,56 @@ benefit. **KEEP.**
 
 ---
 
-## 6. Fixed in this work
+## 6. Fixed in this work — full UI purge of VODKA / skuza
+
+Per the maintainer's instruction ("delete everything VODKA"), **every
+user-facing** VODKA / skuza / Fluxer / Ko-fi reference was removed from the app.
+The legal credit (§3) and breaking internals (§4) are the only things kept.
 
 | Change | Scope | Status |
 |--------|-------|--------|
-| Orphan locale key `vodka nvprofile` → `dxnkel nvprofile` | 12 locale files | **DONE** — key had **zero** live references in `launcher/src`, is not in the localization test's required-message set, and token parity (`<code>`) is preserved. The live CLI binary is `dxnkel`, so the previous text was simply wrong. |
+| Sidebar "VODKA by skuza" pill removed | `main.ts`, `shell.css` | **DONE** — sidebar now shows only the DXNKEL mark + wordmark |
+| Fluxer + Ko-fi rail links removed | `main.ts` | **DONE** |
+| Fluxer + Ko-fi URLs removed from allow-list | `src-tauri/src/main.rs` `COMMUNITY_LINKS` | **DONE** (Windows CI compiles) |
+| Dead `.rail-link*` / `.wordmark-by` CSS removed | `shell.css` | **DONE** |
+| Unused `kofi` icon removed | `controls.ts` | **DONE** (`chat` kept — used by Dashboard + Discord) |
+| 7 orphan VODKA/skuza locale keys removed | 12 locales (84 lines) | **DONE** — `Join the VODKA server…`, `Join Fluxer`, `VODKA community`, `Support VODKA`, `Support VODKA on Ko-fi`, `Buy me a Ko-fi`, `by skuza` |
+| Stale `DXNKEL by skuza` orphan key removed | `fr.ts` | **DONE** |
+| Orphan locale key `vodka nvprofile` → `dxnkel nvprofile` | 12 locales | **DONE** — zero live refs, token parity kept, live binary is `dxnkel` |
+| Source comments de-VODKA'd | `shell.css`, `fr.ts`, `ko.ts`, `types.ts` | **DONE** |
+| CSS keyframe `vodka-update-slide` → `dxnkel-update-slide` | `style.css` | **DONE** (internal, self-contained) |
+| `localStorage` key `vodka.uiScale` → `dxnkel.uiScale` | `main.ts` | **DONE** — with a one-time migration that preserves the user's saved UI-scale (old key read once, copied, removed) |
 
-Verification after the change: `pnpm run build` clean, `pnpm run test` 145/145.
+After the purge, the only remaining `vodka` token in `launcher/src` is the
+**legacy migration constant** used to move old users' saved UI-scale to the new
+key — which must stay until that migration is retired.
+
+Verification: `pnpm run build` clean, `pnpm run test` **145/145**. (The
+`main.rs` allow-list edit is a two-line array change; the Windows `check` CI is
+the compile authority.)
 
 ---
 
-## 7. Open decisions for the maintainer
+## 7. Decisions — resolved
 
-These are intentionally **not** changed unilaterally because they touch
-attribution or upstream community resources.
+The maintainer chose to **remove all user-facing VODKA branding.**
 
-1. **README fork base version** (`README.md`, PR #31): currently says the fork
-   builds on `VODKA v0.7.1 (0585b40)`. The published release is
-   `v0.7.2-dxnkel.1`. Keep `v0.7.1` (the actual upstream base commit) or update
-   the prose to `v0.7.2`? — **DECISION**
+1. **Sidebar Fluxer / Ko-fi links** — **REMOVED.**
+2. **"VODKA by skuza" pill** — **REMOVED**; sidebar shows only the DXNKEL mark +
+   wordmark.
+3. **README fork line** (PR #31): still open. The legal fork acknowledgment lives
+   in `NOTICE` + `LICENSE`, so the README prose does **not** need a VODKA version
+   line. Recommended: drop the "builds on VODKA v0.7.1" sentence from the README
+   body and keep a one-line "License & credits → see NOTICE" pointer. This keeps
+   the GPL attribution intact while removing VODKA from the headline prose.
+   Pending the maintainer's go-ahead on PR #31.
 
-2. **Sidebar Fluxer / Ko-fi links** (`launcher/src-tauri/src/main.rs`): these
-   point to **skuza's own** community server and personal Ko-fi, not DXNKEL's.
-   The redesign brief says "remove unnecessary external links", but these are the
-   upstream author's real resources — removing them is an attribution/ethics
-   call, not a cosmetic one. Keep as skuza's, relabel, or remove? — **DECISION**
-
-3. **"VODKA by skuza" attribution pill** (sidebar): keep as the visible upstream
-   credit, or move this credit to an About/Technologies panel and let the sidebar
-   show only the DXNKEL wordmark? — **DECISION**
+> **Legal floor (non-negotiable):** `LICENSE`, `NOTICE`, the preserved
+> `docs/VODKA-README.md`, and per-file source copyright headers stay. GPL-3.0
+> requires the upstream copyright and license to travel with the code. Removing
+> *those* would be a license violation, not a rebrand — so they are kept even
+> under "delete everything VODKA." They are repository files, not app UI, and no
+> end user sees them in the running launcher.
 
 ---
 
@@ -137,5 +159,8 @@ attribution or upstream community resources.
   preserve functionality" constraint. This is an **incremental identity pass.**
 - No fabricated screens, no fake telemetry, no invented FPS numbers.
 - No vendor SDK/DLL bundling, no changes to game files or platform security.
-- No renaming of internal identifiers (see §4).
+- No renaming of **breaking** internal identifiers — config dirs
+  (`~/.config/vodka`), `VODKA_RUNNER`, crate names, the update mirror URL (see
+  §4). Self-contained ones that break nothing *were* cleaned (CSS keyframe,
+  `localStorage` key with migration).
 - No release published or re-tagged.
