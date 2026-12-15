@@ -36,6 +36,7 @@
 
 pub mod detect;
 pub mod report;
+pub mod telemetry;
 
 use std::borrow::Cow;
 
