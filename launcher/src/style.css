@@ -3130,8 +3130,8 @@ html[dir="rtl"] .link-btn[data-jump-settings="graphics"] > svg {
   border-color: color-mix(in srgb, var(--warn) 45%, transparent);
 }
 .tech-bad {
-  color: var(--danger, #e5484d);
-  border-color: color-mix(in srgb, var(--danger, #e5484d) 45%, transparent);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
 .tech-muted {
   color: var(--fg-subtle);
