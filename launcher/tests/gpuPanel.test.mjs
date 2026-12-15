@@ -84,6 +84,8 @@ test('missing details read as Unavailable, never a guess', () => {
   assert.ok(html.includes('Some details could not be read.'))
   assert.equal(panel.featureLevelLabel('level12_2'), '12_2')
   assert.equal(panel.rayTracingRuntimeLabel(gpu({ rayTracingRuntime: 'tier1_1' })), 'DXR 1.1')
+  // The runtime needs tier 1.1 (rt.rs); tier 1.0 must not read as enough.
+  assert.match(panel.rayTracingRuntimeLabel(gpu({ rayTracingRuntime: 'tier1_0' })), /needs DXR 1\.1/)
 })
 
 test('multi-GPU reports render one card each and escape names', () => {

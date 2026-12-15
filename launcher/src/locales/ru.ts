@@ -1396,5 +1396,6 @@ export default {
   "Start the game to see live measurements.": "Запустите игру, чтобы видеть измерения в реальном времени.",
   "Not measured": "Не измеряется",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Частота учитывает только кадры, которые отрисовывает игра. Вывод генерации кадров здесь не измеряется.",
-  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Только для информации: DXNKEL сам выбирает видеоадаптер. Этот список не меняет этот выбор."
+  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Только для информации: DXNKEL сам выбирает видеоадаптер. Этот список не меняет этот выбор.",
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (для DXNKEL нужен DXR 1.1)"
 } satisfies Record<string, string>

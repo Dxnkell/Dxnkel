@@ -1137,5 +1137,6 @@ export default {
   "Start the game to see live measurements.": "Canlı ölçümleri görmek için oyunu başlatın.",
   "Not measured": "Ölçülmedi",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Kare hızları yalnızca oyunun işlediği kareleri sayar. Kare oluşturma çıktısı burada ölçülmez.",
-  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Yalnızca bilgi amaçlıdır: DXNKEL grafik bağdaştırıcısını kendisi seçer. Bu liste o seçimi değiştirmez."
+  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Yalnızca bilgi amaçlıdır: DXNKEL grafik bağdaştırıcısını kendisi seçer. Bu liste o seçimi değiştirmez.",
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL için DXR 1.1 gerekir)"
 } satisfies Record<string, string>
