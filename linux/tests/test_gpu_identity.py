@@ -175,7 +175,7 @@ class RuntimeAdapterSync(unittest.TestCase):
         host = (REPO / "crates" / "larp-gpu" / "src" / "host.rs").read_text()
         start = host.index("fn runtime_adapter_line_is_machine_readable()")
         literal = re.search(r'"(runtime adapter: [^"]*)"', host[start:], re.S)[1]
-        literal = re.sub(r"\\\n\s*", "", literal)
+        literal = re.sub(r"\\\r?\n\s*", "", literal)
         self.assertEqual(launcher.parse_runtime_adapter(literal), {
             "vendorId": 0x10DE, "deviceId": 0x2786, "luid": "00000000:0000d1f3", "vramMib": 12288,
             "sharedMib": 16384, "uma": False, "reason": "discrete", "driver": "32.15.6102.6102",

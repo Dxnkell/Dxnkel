@@ -132,7 +132,7 @@ test('the panel keeps the runtime GPU apart and says Unknown before the game sta
 test('the parser reads the exact line host.rs is tested to write', () => {
   const host = readFileSync(new URL('../../crates/larp-gpu/src/host.rs', import.meta.url), 'utf8')
   const start = host.indexOf('fn runtime_adapter_line_is_machine_readable()')
-  const literal = /"(runtime adapter: [^"]*)"/.exec(host.slice(start))[1].replace(/\\\n\s*/g, '')
+  const literal = /"(runtime adapter: [^"]*)"/.exec(host.slice(start))[1].replace(/\\\r?\n\s*/g, '')
   assert.deepEqual(rt.parseRuntimeAdapter(literal), {
     vendorId: 0x10de, deviceId: 0x2786, luid: '00000000:0000d1f3', vramMib: 12288, sharedMib: 16384,
     uma: false, reason: 'discrete', driver: '32.15.6102.6102', name: 'NVIDIA GeForce RTX 4070',
