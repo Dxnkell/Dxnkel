@@ -1,6 +1,7 @@
 import { dlssFrameGenerationLimit, runtimePlan, vendor } from './runtimePlan'
 import { updateFrameMetrics } from './frameMetrics'
 import { renderGpuPanel, renderPerformance, type GpuPanelState } from './gpuPanel'
+import { accountView, ACCOUNT_TEXT, type Account, type AccountState } from './account'
 import { parseRuntimeAdapter, type RuntimeAdapter } from './runtimeAdapter'
 import { renderMods, type ModChange, type ModList } from './mods'
 import { ShaderStats } from './shaderStats'
@@ -105,6 +106,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'Mods', label: 'Mods', icon: icons.mods },
   { id: 'Runtimes', label: 'Runtimes', icon: icons.runtimes },
   { id: 'Console', label: 'Console', icon: icons.console },
+  { id: 'Account', label: 'Account', icon: icons.shieldCheck },
 ]
 
 const TITLE_CASE: Values = {
@@ -149,6 +151,11 @@ let gpuPanel: GpuPanelState = { loading: false }
 /** The adapter the runtime logged it selected, kept apart from the detected list. */
 let runtimeAdapter: RuntimeAdapter | undefined
 let gpuRequest = 0
+/** DXNKEL account (free, Discord-gated). `loading` until the first status check. */
+let account: AccountState = { state: 'loading' }
+let accountChecked = false
+let accountBusy = false
+let accountRequest = 0
 let values: Values = {}
 let definitions = new Map<string, Definition>()
 let process: ProcessStatus | undefined
@@ -842,6 +849,8 @@ function getTopbarSubtitle(): string {
     }
     case 'Console':
       return t('{0} lines captured', logLines.length.toLocaleString(getLanguage()))
+    case 'Account':
+      return t(ACCOUNT_TEXT.topbar)
   }
 }
 
@@ -3115,6 +3124,10 @@ function renderPane(): void {
       appendConsoleLines(logLines, true)
       wireConsoleScroll()
       break
+    case 'Account':
+      replaceContent(pane, renderAccountPanel())
+      if (!accountChecked && !accountBusy) void loadAccount()
+      break
   }
 
   updateChrome()
@@ -3948,6 +3961,12 @@ function selectTab(next: Tab, focus = false): void {
 
 async function runAction(name: string, triggerBtn?: HTMLButtonElement, clickCount = 1): Promise<void> {
   switch (name) {
+    case 'discord-login':
+      await discordLogin()
+      break
+    case 'discord-logout':
+      await discordLogout()
+      break
     case 'mods-refresh':
       await refreshMods()
       break
@@ -5127,6 +5146,103 @@ async function detectGpus(): Promise<void> {
     if (serial === gpuRequest) gpuPanel = { report: gpuPanel.report, loading: false, error: backendText(String(error)) }
   }
   if (serial === gpuRequest && tab === 'GPU') renderPane()
+}
+
+// DXNKEL account panel: Discord login, membership status, free access, logout.
+// There is deliberately no purchase, subscription or licence UI anywhere here.
+function renderAccountPanel(): string {
+  const view = accountView(account)
+  const member = account.state === 'member' ? account : undefined
+  const idLine = member?.discordId
+    ? `<p class="account-id">${esc(t(ACCOUNT_TEXT.idLabel, member.discordId))}</p>`
+    : ''
+  const busy = accountBusy
+  const buttons: string[] = []
+  if (view.showLogin) {
+    buttons.push(
+      `<button type="button" class="btn primary" data-action="discord-login"${busy ? ' disabled' : ''}>${icons.chat}<span>${
+        esc(t(busy ? ACCOUNT_TEXT.opening : ACCOUNT_TEXT.signIn))
+      }</span></button>`,
+    )
+  }
+  if (view.showLogout) {
+    buttons.push(
+      `<button type="button" class="btn ghost" data-action="discord-logout"${busy ? ' disabled' : ''}><span>${esc(t(ACCOUNT_TEXT.signOut))}</span></button>`,
+    )
+  }
+  const features = view.featuresUnlocked
+    ? `<p class="account-features">${icons.check}<span>${esc(t(ACCOUNT_TEXT.features))}</span></p>`
+    : ''
+  return `
+    <div class="account-panel" aria-labelledby="account-heading">
+      <div class="account-head">
+        <h2 id="account-heading">${esc(t(ACCOUNT_TEXT.heading))}</h2>
+        <p class="muted">${esc(t(ACCOUNT_TEXT.intro))}</p>
+      </div>
+      <div class="account-card account-${esc(view.tone)}">
+        <h3>${tx(view.title)}</h3>
+        ${view.body ? `<p>${esc(t(view.body))}</p>` : ''}
+        ${idLine}
+        ${features}
+        ${buttons.length ? `<div class="account-actions">${buttons.join('')}</div>` : ''}
+      </div>
+    </div>`
+}
+
+/** Re-check the stored session against the backend (free / suspended / degraded). */
+async function loadAccount(): Promise<void> {
+  const serial = ++accountRequest
+  accountBusy = true
+  if (tab === 'Account') renderPane()
+  try {
+    const next = await invoke<Account>('discord_account')
+    if (serial === accountRequest) account = next
+  } catch (error) {
+    if (serial === accountRequest) account = { state: 'unavailable', admin: false, detail: backendText(String(error)) }
+  } finally {
+    if (serial === accountRequest) {
+      accountBusy = false
+      accountChecked = true
+      if (tab === 'Account') renderPane()
+    }
+  }
+}
+
+async function discordLogin(): Promise<void> {
+  if (accountBusy) return
+  const serial = ++accountRequest
+  accountBusy = true
+  if (tab === 'Account') renderPane()
+  try {
+    const next = await invoke<Account>('discord_login')
+    if (serial === accountRequest) account = next
+  } catch (error) {
+    if (serial === accountRequest) account = { state: 'unavailable', admin: false, detail: backendText(String(error)) }
+  } finally {
+    if (serial === accountRequest) {
+      accountBusy = false
+      accountChecked = true
+      if (tab === 'Account') renderPane()
+    }
+  }
+}
+
+async function discordLogout(): Promise<void> {
+  if (accountBusy) return
+  const serial = ++accountRequest
+  accountBusy = true
+  if (tab === 'Account') renderPane()
+  try {
+    await invoke('discord_logout')
+    if (serial === accountRequest) account = { state: 'signed_out', admin: false }
+  } catch (error) {
+    if (serial === accountRequest) account = { state: 'unavailable', admin: false, detail: backendText(String(error)) }
+  } finally {
+    if (serial === accountRequest) {
+      accountBusy = false
+      if (tab === 'Account') renderPane()
+    }
+  }
 }
 
 async function detectHardware(): Promise<void> {

@@ -2997,3 +2997,61 @@ html[dir="rtl"] .link-btn[data-jump-settings="graphics"] > svg {
   display: grid;
   gap: 8px;
 }
+
+/* DXNKEL account panel (Discord-gated free access) */
+.account-panel {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+.account-head h2 {
+  margin: 0 0 4px;
+}
+.account-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+.account-card h3 {
+  margin: 0;
+}
+.account-card p {
+  margin: 0;
+  color: var(--fg-muted);
+}
+.account-ok {
+  border-left-color: var(--ok);
+}
+.account-warn {
+  border-left-color: var(--warn);
+}
+.account-id {
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-subtle);
+  font-size: 0.85em;
+}
+.account-features {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ok) !important;
+}
+.account-features svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.account-actions .btn svg {
+  width: 16px;
+  height: 16px;
+}
