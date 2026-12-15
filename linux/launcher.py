@@ -337,6 +337,359 @@ def execute(steps, env, events):
         events.put(("exit", 1))
 
 
+# --- GPU identity (Phase 4.6) ----------------------------------------------
+# A Python port of the dxnkel-gpu-identity crate's Linux detector and
+# classifier, so the Tk launcher needs no native binary. It is held in lockstep
+# with the Rust crate by tests: the same sysfs fixtures and expected.json, the
+# crate's golden classification table, and its Intel device-id tables. When a
+# `dxnkel-gpu-probe` binary sits next to the launcher (built from source), its
+# report is used instead. Missing facts stay None; nothing is guessed.
+
+GPU_VIRTUAL_DRIVERS = frozenset((
+    "bochs", "bochs-drm", "cirrus", "cirrus-qemu", "efidrm", "hyperv_drm", "qxl",
+    "simple-framebuffer", "simpledrm", "udl", "vboxvideo", "vesadrm", "virtio_gpu",
+    "virtio-pci", "vkms", "vmwgfx"))
+GPU_PCI_IDS_PATHS = ("usr/share/hwdata/pci.ids", "usr/share/misc/pci.ids", "usr/share/pci.ids")
+GPU_BRANDS = {0x1002: "AMD", 0x10DE: "NVIDIA", 0x8086: "Intel"}
+# Generated from crates/dxnkel-gpu-identity/src/lib.rs (kernel pciids.h).
+GPU_INTEL_IDS = {
+    "xeLp": frozenset((
+        0x4626, 0x4628, 0x462A, 0x4680, 0x4682, 0x4688, 0x468A, 0x468B, 0x4690, 0x4692,
+        0x4693, 0x46A0, 0x46A1, 0x46A2, 0x46A3, 0x46A6, 0x46A8, 0x46AA, 0x46B0, 0x46B1,
+        0x46B2, 0x46B3, 0x46C0, 0x46C1, 0x46C2, 0x46C3, 0x46D0, 0x46D1, 0x46D2, 0x46D3,
+        0x46D4, 0x4905, 0x4906, 0x4907, 0x4908, 0x4909, 0x4C80, 0x4C8A, 0x4C8B, 0x4C8C,
+        0x4C90, 0x4C9A, 0x9A40, 0x9A49, 0x9A59, 0x9A60, 0x9A68, 0x9A70, 0x9A78, 0x9AC0,
+        0x9AC9, 0x9AD9, 0x9AF8, 0xA720, 0xA721, 0xA780, 0xA781, 0xA782, 0xA783, 0xA788,
+        0xA789, 0xA78A, 0xA78B, 0xA7A0, 0xA7A1, 0xA7A8, 0xA7A9, 0xA7AA, 0xA7AB, 0xA7AC,
+        0xA7AD,
+    )),
+    "xeLpg": frozenset((
+        0x7D40, 0x7D41, 0x7D45, 0x7D51, 0x7D55, 0x7D60, 0x7D67, 0x7DD1, 0x7DD5, 0xB640,
+    )),
+    "xeHpg": frozenset((
+        0x5690, 0x5691, 0x5692, 0x5693, 0x5694, 0x5695, 0x5696, 0x5697, 0x56A0, 0x56A1,
+        0x56A2, 0x56A3, 0x56A4, 0x56A5, 0x56A6, 0x56B0, 0x56B1, 0x56B2, 0x56B3, 0x56BA,
+        0x56BB, 0x56BC, 0x56BD, 0x56BE, 0x56BF, 0x56C0, 0x56C1, 0x56C2,
+    )),
+    "xe2": frozenset((
+        0x6420, 0x64A0, 0x64B0, 0xE202, 0xE209, 0xE20B, 0xE20C, 0xE20D, 0xE210, 0xE211,
+        0xE212, 0xE216, 0xE220, 0xE221, 0xE222, 0xE223,
+    )),
+}
+GPU_RT_CHECK = "Confirmed at runtime by the Direct3D 12 feature check"
+GPU_NV_UNKNOWN = "NVIDIA GPU; generation unknown, confirmed at runtime"
+
+
+def _gpu_words(text):
+    return [t for t in re.split(r"[^a-z0-9]+", text.lower()) if t]
+
+
+def gpu_vendor(vendor_id, name):
+    if vendor_id in GPU_BRANDS:
+        return GPU_BRANDS[vendor_id].lower()
+    n = name.lower()
+    if any(k in n for k in ("nvidia", "geforce", "rtx", "gtx")):
+        return "nvidia"
+    if "amd" in n or "radeon" in n:
+        return "amd"
+    if "intel" in n or "arc" in _gpu_words(n):
+        return "intel"
+    return "unknown"
+
+
+def _amd_arch(device, name):
+    if device != 0x73F0 and (0x73A0 <= device <= 0x73FF or 0x7420 <= device <= 0x743F):
+        return "rdna2", "confirmed"
+    if device in (0x7550, 0x7590):
+        return "rdna4", "confirmed"
+    n = name.lower()
+    if "rx 90" in n or "9070" in n or "9060" in n:
+        return "rdna4", "tentative"
+    if any(k in n for k in ("rx 79", "rx 78", "rx 77", "rx 76", "7900", "7800", "7700", "7600")):
+        return "rdna3", "tentative"
+    if any(k in n for k in ("rx 69", "rx 68", "rx 67", "rx 66", "rx 65")):
+        return "rdna2", "tentative"
+    return "unknown", "unknown"
+
+
+def _nvidia_arch(name):
+    n = name.upper()
+    for arch, keys in (("blackwell", ("RTX 50", "BLACKWELL")), ("ada", ("RTX 40", "ADA")),
+                       ("ampere", ("RTX 30", "AMPERE")), ("turing", ("RTX 20", "GTX 16", "TURING"))):
+        if any(k in n for k in keys):
+            return arch, "tentative"
+    return "unknown", "unknown"
+
+
+def _intel_arch(device, name):
+    for arch, ids in GPU_INTEL_IDS.items():
+        if device in ids:
+            return arch, "confirmed"
+    n = name.lower()
+    words = [w for w in _gpu_words(n) if w not in ("r", "tm")]
+    if "arc" in words:
+        i = words.index("arc")
+        model = words[i + 1] if i + 1 < len(words) else ""
+        if re.match(r"a\d", model):
+            return "xeHpg", "tentative"
+        if re.match(r"b\d", model) or re.match(r"\d.*v$", model) or "battlemage" in n:
+            return "xe2", "tentative"
+        if model == "graphics":
+            return "xeLpg", "tentative"
+        return "unknown", "unknown"
+    if "iris xe" in n or "uhd graphics" in n or "xe graphics" in n:
+        return "xeLp", "tentative"
+    return "unknown", "unknown"
+
+
+def _unsupported(reason):
+    return {"unsupported": reason}
+
+
+def _runtime(reason):
+    return {"needsRuntimeCheck": reason}
+
+
+def gpu_capabilities(vendor, arch, name):
+    known = vendor != "unknown"
+    why = "GPU not recognised; FSR normally runs on any Direct3D 12 GPU"
+    fsr = "supported" if known else _runtime(why)
+    nvidia = vendor == "nvidia"
+    if not nvidia:
+        fg = _unsupported("Requires an NVIDIA GeForce RTX 40-series or newer GPU")
+        mfg = _unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
+        nr = _unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
+    else:
+        fg = (_runtime("Hardware-eligible; confirmed at runtime by Streamline") if arch in ("ada", "blackwell")
+              else _unsupported("DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU")
+              if arch in ("turing", "ampere") else _runtime(GPU_NV_UNKNOWN))
+        mfg = (_runtime("Hardware-eligible (RTX 50); confirmed at runtime by Streamline") if arch == "blackwell"
+               else _unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
+               if arch in ("turing", "ampere", "ada") else _runtime(GPU_NV_UNKNOWN))
+        nr = (_runtime("RTX 50 plus a signed nvngx_dlssnr.dll required; off by default") if arch == "blackwell"
+              else _unsupported("Neural Rendering requires a GeForce RTX 50-series GPU")
+              if arch in ("turing", "ampere", "ada") else _runtime(GPU_NV_UNKNOWN))
+    upper = name.upper()
+    if vendor == "amd":
+        rt = "supported" if arch in ("rdna2", "rdna3", "rdna4") else _runtime(GPU_RT_CHECK)
+    elif vendor == "nvidia":
+        if "GTX" in upper and "RTX" not in upper:
+            rt = _unsupported("GeForce GTX GPUs have no hardware ray tracing")
+        elif "RTX" in upper or arch in ("ampere", "ada", "blackwell"):
+            rt = "supported"
+        else:
+            rt = _runtime(GPU_RT_CHECK)
+    elif vendor == "intel":
+        rt = ("supported" if arch in ("xeLpg", "xeHpg", "xe2")
+              else _unsupported("Intel integrated (Xe-LP) GPUs have no hardware ray tracing") if arch == "xeLp"
+              else _runtime(GPU_RT_CHECK))
+    else:
+        rt = _runtime(GPU_RT_CHECK)
+    return {
+        "fsrUpscaling": fsr, "fsrFrameGeneration": fsr, "dlssFrameGeneration": fg,
+        "dlssMultiFrameGeneration": mfg, "dlssNeuralRendering": nr,
+        "xessUpscaling": "supported" if known else _runtime("GPU not recognised"),
+        "xessFrameGeneration": _runtime(
+            "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"),
+        "rayTracing": rt,
+    }
+
+
+def gpu_classify(vendor_id, device_id, name):
+    vendor = gpu_vendor(vendor_id, name)
+    arch, confidence = {"amd": lambda: _amd_arch(device_id, name), "nvidia": lambda: _nvidia_arch(name),
+                        "intel": lambda: _intel_arch(device_id, name)}.get(vendor, lambda: ("unknown", "unknown"))()
+    return {"pciVendorId": vendor_id, "pciDeviceId": device_id, "modelName": name,
+            "class": {"vendor": vendor, "architecture": arch, "confidence": confidence},
+            "capabilities": gpu_capabilities(vendor, arch, name)}
+
+
+def _read(path):
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+
+
+def _read_int(path, base=10):
+    text = _read(path)
+    if text is None:
+        return None
+    try:
+        return int(text[2:] if base == 16 and text.lower().startswith("0x") else text, base)
+    except ValueError:
+        return None
+
+
+def _pci_names(root):
+    for rel in GPU_PCI_IDS_PATHS:
+        try:
+            text = (root / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        vendors, devices, vendor = {}, {}, None
+        for raw in text.splitlines():
+            line = raw.rstrip()
+            if not line.strip() or line.startswith("#"):
+                continue
+            if line.startswith("C "):
+                break
+            if line.startswith("\t\t"):
+                continue
+            match = re.match(r"\t?([0-9a-fA-F]{4})\s+(.*)", line)
+            if not match:
+                vendor = None if not line.startswith("\t") else vendor
+                continue
+            if line.startswith("\t"):
+                if vendor is not None:
+                    devices[(vendor, int(match[1], 16))] = match[2].strip()
+            else:
+                vendor = int(match[1], 16)
+                vendors[vendor] = match[2].strip()
+        return vendors, devices
+    return {}, {}
+
+
+def _driver_version(root, driver):
+    version = _read(root / "sys/module" / driver / "version")
+    if version:
+        return version
+    if driver == "nvidia":
+        text = _read(root / "proc/driver/nvidia/version") or ""
+        for line in text.splitlines():
+            if line.startswith("NVRM version"):
+                for token in line.split():
+                    if "." in token and re.fullmatch(r"[0-9.]+", token):
+                        return token
+    return None
+
+
+def gpu_scan(root):
+    """Scan <root>/sys/class/drm. Returns (drm_present, adapters, notes)."""
+    drm = Path(root) / "sys/class/drm"
+    try:
+        names = [p.name for p in drm.iterdir() if re.fullmatch(r"card\d+", p.name)]
+    except OSError:
+        return False, [], []
+    names.sort(key=lambda n: int(n[4:]))
+    vendors, devices = _pci_names(Path(root))
+    adapters, notes = [], []
+    for card in names:
+        device = drm / card / "device"
+        if not device.is_dir():
+            notes.append(f"{card}: skipped (no device directory)")
+            continue
+        vendor_id, device_id = _read_int(device / "vendor", 16), _read_int(device / "device", 16)
+        if vendor_id is None or device_id is None or vendor_id > 0xFFFF or device_id > 0xFFFF:
+            notes.append(f"{card}: skipped (no PCI vendor/device id)")
+            continue
+        pci_class = _read_int(device / "class", 16)
+        if pci_class is not None and pci_class >> 16 != 0x03:
+            continue
+        uevent = dict(line.split("=", 1) for line in (_read(device / "uevent") or "").splitlines() if "=" in line)
+        driver = uevent.get("DRIVER")
+        product = _read(device / "product_name") or None
+        pci_name = devices.get((vendor_id, device_id))
+        if pci_name:
+            brand = GPU_BRANDS.get(vendor_id) or vendors.get(vendor_id, "")
+            pci_name = f"{brand} {pci_name}" if brand else pci_name
+        name = product or pci_name or f"PCI {vendor_id:04x}:{device_id:04x}"
+        vram, used, gtt = (_read_int(device / f) for f in ("mem_info_vram_total", "mem_info_vram_used", "mem_info_gtt_total"))
+        has_mem = vram is not None or gtt is not None
+        virtual = driver in GPU_VIRTUAL_DRIVERS
+        version = _driver_version(Path(root), driver) if driver else None
+        adapter = gpu_classify(vendor_id, device_id, name)
+        adapters.append({
+            "identity": adapter,
+            "vramBytes": vram or 0, "sharedMemoryBytes": gtt or 0,
+            "driverVersion": version, "dx12FeatureLevel": "unknown", "rayTracingRuntime": "unknown",
+            # Without Vulkan, Linux runtime facts are always partial.
+            "detectionStatus": "softwareAdapter" if virtual else "detectedWithGaps",
+            "pciBusId": uevent.get("PCI_SLOT_NAME", "").lower() or None, "driverName": driver,
+            "gpuKind": "virtual" if virtual else "unknown",
+            "memory": {"dedicatedVramBytes": vram, "sharedSystemMemoryBytes": gtt, "budgetBytes": None,
+                       "usedBytes": used if has_mem else None, "source": "sysfs" if has_mem else "unavailable"},
+            "vulkan": None, "source": "linuxSysfs",
+        })
+    return True, adapters, notes
+
+
+def gpu_report(root="/", probe=None):
+    """The gpu_identity report: the native probe's when available, else Python's."""
+    if probe:
+        try:
+            done = subprocess.run([str(probe)], capture_output=True, text=True, timeout=10, check=True)
+            report = json.loads(done.stdout)
+            if report.get("status") in ("available", "noHardwareFound", "detectionError", "detectionUnavailable"):
+                return report
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    try:
+        present, adapters, notes = gpu_scan(root)
+    except Exception as error:  # A sysfs quirk must not stop the launcher.
+        return {"status": "detectionError", "gpus": [], "reason": str(error), "platform": "linux", "notes": []}
+    notes.append("Vulkan: not queried by the Python reader")
+    if not present:
+        notes.append("/sys/class/drm is not available")
+        return {"status": "detectionUnavailable", "gpus": [], "platform": "linux", "notes": notes,
+                "reason": "Neither /sys/class/drm nor Vulkan is available"}
+    gpus = [a for a in adapters if a["detectionStatus"] != "softwareAdapter"]
+    return {"status": "available" if gpus else "noHardwareFound", "gpus": gpus, "reason": None,
+            "platform": "linux", "notes": notes}
+
+
+def _gib(value):
+    return "Unavailable" if value is None else f"{value / 1024 ** 3:.1f} GiB"
+
+
+def gpu_text(report):
+    """Plain-text panel for the Tk GPU tab."""
+    status = report.get("status")
+    lines = ["Information only: DXNKEL chooses its graphics adapter itself.", ""]
+    if status == "noHardwareFound":
+        lines.append("No graphics card was found. Software renderers are not listed.")
+    elif status in ("detectionError", "detectionUnavailable"):
+        lines.append(f"GPU detection: {report.get('reason') or 'unavailable'}")
+    labels = {"supported": "Supported", "unknown": "Unknown"}
+    features = {"amd": ("fsrUpscaling", "fsrFrameGeneration", "rayTracing"),
+                "nvidia": ("dlssFrameGeneration", "dlssMultiFrameGeneration", "dlssNeuralRendering", "rayTracing"),
+                "intel": ("xessUpscaling", "xessFrameGeneration", "rayTracing")}
+    names = {"fsrUpscaling": "FSR Upscaling", "fsrFrameGeneration": "FSR Frame Generation",
+             "dlssFrameGeneration": "DLSS Frame Generation", "dlssMultiFrameGeneration": "DLSS Multi Frame Generation",
+             "dlssNeuralRendering": "DLSS Neural Rendering", "xessUpscaling": "XeSS Upscaling",
+             "xessFrameGeneration": "XeSS Frame Generation", "rayTracing": "Ray tracing (hardware)"}
+    for gpu in report.get("gpus", []):
+        ident = gpu["identity"]
+        cls = ident["class"]
+        mem = gpu.get("memory") or {}
+        how = {"confirmed": "confirmed by device ID", "tentative": "estimated from the name"}.get(cls["confidence"], "")
+        lines += [
+            f"{ident['modelName']}",
+            f"  Vendor        {cls['vendor'].upper() if cls['vendor'] != 'unknown' else 'Unknown'}",
+            f"  Architecture  {cls['architecture'] if cls['architecture'] != 'unknown' else 'Unknown'}"
+            + (f" ({how})" if how else ""),
+            f"  PCI ID        {ident['pciVendorId']:04x}:{ident['pciDeviceId']:04x}"
+            + (f" · {gpu['pciBusId']}" if gpu.get("pciBusId") else ""),
+            f"  Dedicated VRAM        {_gib(mem.get('dedicatedVramBytes'))}",
+            f"  Shared system memory  {_gib(mem.get('sharedSystemMemoryBytes'))} (not physical VRAM)",
+            f"  Driver        {' · '.join(x for x in (gpu.get('driverName'), gpu.get('driverVersion')) if x) or 'Unavailable'}",
+            f"  Vulkan        {(gpu.get('vulkan') or {}).get('apiVersion') or 'Unavailable'}",
+        ]
+        for key in features.get(cls["vendor"], tuple(names)):
+            value = ident["capabilities"][key]
+            if isinstance(value, dict):
+                state, reason = next(iter(value.items()))
+                state = "Unsupported" if state == "unsupported" else "Needs runtime check"
+                lines.append(f"  {names[key]:<30} {state} — {reason}")
+            else:
+                lines.append(f"  {names[key]:<30} {labels.get(value, 'Unknown')}")
+        lines.append("")
+    if report.get("notes"):
+        lines += ["Notes:"] + [f"  {note}" for note in report["notes"]]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+
 class Launcher:
     def __init__(self, root, path):
         from tkinter import StringVar, Text, ttk
@@ -373,8 +726,8 @@ class Launcher:
         ttk.Label(heading, text="LINUX", foreground=orange).pack(side="left", padx=12)
         self.tabs = ttk.Notebook(page)
         self.tabs.pack(fill="both", expand=True)
-        game, paths, self.logtab = (ttk.Frame(self.tabs, padding=(4, 12)) for _ in range(3))
-        for tab, title in [(game, "Game"), (paths, "Setup"), (self.logtab, "Log")]:
+        game, paths, self.gputab, self.logtab = (ttk.Frame(self.tabs, padding=(4, 12)) for _ in range(4))
+        for tab, title in [(game, "Game"), (paths, "Setup"), (self.gputab, "GPU"), (self.logtab, "Log")]:
             self.tabs.add(tab, text=title)
 
         def browse(key):
@@ -430,6 +783,20 @@ class Launcher:
         self.install = ttk.Button(paths, text="Install shader compiler…", command=lambda: self.start("compiler"))
         self.install.grid(row=8, columnspan=4, sticky="w")
         self.fields.append(self.install)
+        gpu_actions = ttk.Frame(self.gputab)
+        gpu_actions.pack(side="bottom", fill="x", pady=(8, 0))
+        self.gpu_status = StringVar(root, "Information only. Not a gameplay compatibility check.")
+        ttk.Label(gpu_actions, textvariable=self.gpu_status, foreground=muted).pack(side="left")
+        self.gpu_button = ttk.Button(gpu_actions, text="Refresh", command=self.refresh_gpus)
+        self.gpu_button.pack(side="right")
+        self.gpu_text = Text(self.gputab, width=65, height=12, wrap="word", bg=panel, fg=text,
+                             relief="flat", padx=8, pady=8, state="disabled")
+        gpu_scroll = ttk.Scrollbar(self.gputab, command=self.gpu_text.yview)
+        self.gpu_text.configure(yscrollcommand=gpu_scroll.set)
+        gpu_scroll.pack(side="right", fill="y")
+        self.gpu_text.pack(fill="both", expand=True)
+        self.gpu_events = queue.Queue(maxsize=4)
+        self.gpu_report = None
         log_actions = ttk.Frame(self.logtab)
         log_actions.pack(side="bottom", fill="x", pady=(8, 0))
         ttk.Label(log_actions, text="Last 1,500 lines. Review paths before sharing.", foreground=muted).pack(side="left")
@@ -454,6 +821,37 @@ class Launcher:
             self.fields.append(button)
         root.update_idletasks()
         root.minsize(root.winfo_reqwidth(), root.winfo_reqheight())
+        self.refresh_gpus()
+
+    def refresh_gpus(self, root_dir="/"):
+        """Detect GPUs off the UI thread; the result arrives through gpu_events."""
+        self.gpu_button.state(["disabled"])
+        self.gpu_status.set("Detecting graphics cards…")
+        probe = Path(__file__).resolve().parents[1] / "dxnkel-gpu-probe"
+        probe = probe if probe.is_file() and os.access(probe, os.X_OK) else None
+
+        def work():
+            self.gpu_events.put(gpu_report(root_dir, probe))
+        threading.Thread(target=work, daemon=True).start()
+        self.root.after(50, self.poll_gpus)
+
+    def poll_gpus(self):
+        try:
+            report = self.gpu_events.get_nowait()
+        except queue.Empty:
+            self.root.after(50, self.poll_gpus)
+            return
+        self.gpu_report = report
+        self.gpu_text.configure(state="normal")
+        self.gpu_text.delete("1.0", "end")
+        self.gpu_text.insert("end", gpu_text(report))
+        self.gpu_text.configure(state="disabled")
+        count = len(report.get("gpus", []))
+        self.gpu_status.set({"available": f"{count} graphics card(s) found. Information only.",
+                             "noHardwareFound": "No graphics card found.",
+                             "detectionError": "GPU detection failed.",
+                             "detectionUnavailable": "GPU detection unavailable."}.get(report.get("status"), ""))
+        self.gpu_button.state(["!disabled"])
 
     def save_log(self):
         from tkinter import filedialog, messagebox
