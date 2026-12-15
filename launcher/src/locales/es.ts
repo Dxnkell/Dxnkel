@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "No medido",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Las tasas de fotogramas solo cuentan los fotogramas que renderiza el juego. Aquí no se mide la salida de la generación de fotogramas.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Solo informativo: DXNKEL elige su adaptador gráfico por sí mismo. Esta lista no cambia esa elección.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL necesita DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL necesita DXR 1.1)",
+  "Used by the game": "Usada por el juego",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "La primera GPU dedicada, en el orden de alto rendimiento de Windows, que superó las comprobaciones de DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Ninguna GPU dedicada superó las comprobaciones de DXNKEL, así que se usa la GPU integrada.",
+  "Matched by adapter LUID: {0}": "Asociada por LUID del adaptador: {0}",
+  "Matched by PCI ID: {0}": "Asociada por ID PCI: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Varias GPU detectadas comparten estos ID PCI; no se puede saber cuál usó el juego.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "La lista detectada está desactualizada: cambió el LUID del adaptador. Actualiza la lista.",
+  "Not among the detected GPUs. Refresh the list.": "No está entre las GPU detectadas. Actualiza la lista.",
+  "Runtime selected GPU": "GPU elegida por el runtime",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Inicia el juego: DXNKEL indica al arrancar la GPU que usa.",
+  "Vendor": "Fabricante",
+  "Adapter LUID": "LUID del adaptador",
+  "Why this GPU": "Por qué esta GPU",
+  "Detected GPUs": "GPU detectadas",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Las opciones de generación de fotogramas de la pestaña Jugar describen {0}, pero el juego usó {1}."
 } satisfies Record<string, string>

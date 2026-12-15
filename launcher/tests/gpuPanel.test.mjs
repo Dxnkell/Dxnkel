@@ -5,7 +5,7 @@ import test from 'node:test'
 
 registerHooks({
   resolve(specifier, context, next) {
-    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
+    return next(/^(\.\/locales\/|\.\/(controls|ui|i18n|runtimeAdapter)$)/.test(specifier) ? specifier + '.ts' : specifier, context)
   },
 })
 globalThis.document = { documentElement: {} }

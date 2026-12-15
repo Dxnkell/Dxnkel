@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "Nicht gemessen",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Bildraten zählen nur die vom Spiel gerenderten Bilder. Die Ausgabe der Frame Generation wird hier nicht gemessen.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Nur zur Information: DXNKEL wählt seinen Grafikadapter selbst. Diese Liste ändert diese Wahl nicht.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL benötigt DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL benötigt DXR 1.1)",
+  "Used by the game": "Vom Spiel verwendet",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "Die erste dedizierte GPU in der Hochleistungsreihenfolge von Windows, die die Prüfungen von DXNKEL bestanden hat.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Keine dedizierte GPU hat die Prüfungen von DXNKEL bestanden, daher wird die integrierte GPU verwendet.",
+  "Matched by adapter LUID: {0}": "Per Adapter-LUID zugeordnet: {0}",
+  "Matched by PCI ID: {0}": "Per PCI-ID zugeordnet: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Mehrere erkannte GPUs haben diese PCI-IDs; welche das Spiel verwendet, lässt sich nicht sagen.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "Die erkannte Liste ist veraltet: Die Adapter-LUID hat sich geändert. Aktualisiere die Liste.",
+  "Not among the detected GPUs. Refresh the list.": "Nicht unter den erkannten GPUs. Aktualisiere die Liste.",
+  "Runtime selected GPU": "Von der Runtime gewählte GPU",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Starte das Spiel: DXNKEL meldet beim Start die verwendete GPU.",
+  "Vendor": "Hersteller",
+  "Adapter LUID": "Adapter-LUID",
+  "Why this GPU": "Warum diese GPU",
+  "Detected GPUs": "Erkannte GPUs",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Die Frame-Generation-Optionen im Tab „Spielen“ beziehen sich auf {0}, das Spiel nutzte aber {1}."
 } satisfies Record<string, string>

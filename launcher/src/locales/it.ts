@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "Non misurato",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "La frequenza conta solo i fotogrammi renderizzati dal gioco. L’output della generazione fotogrammi non viene misurato qui.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Solo informativo: DXNKEL sceglie da solo la scheda grafica. Questo elenco non modifica tale scelta.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL richiede DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL richiede DXR 1.1)",
+  "Used by the game": "Usata dal gioco",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "La prima GPU dedicata, nell’ordine ad alte prestazioni di Windows, che ha superato i controlli di DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Nessuna GPU dedicata ha superato i controlli di DXNKEL, quindi viene usata la GPU integrata.",
+  "Matched by adapter LUID: {0}": "Associata tramite LUID dell’adattatore: {0}",
+  "Matched by PCI ID: {0}": "Associata tramite ID PCI: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Più GPU rilevate condividono questi ID PCI; non si può stabilire quale abbia usato il gioco.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "L’elenco rilevato non è aggiornato: il LUID dell’adattatore è cambiato. Aggiorna l’elenco.",
+  "Not among the detected GPUs. Refresh the list.": "Non è tra le GPU rilevate. Aggiorna l’elenco.",
+  "Runtime selected GPU": "GPU scelta dal runtime",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Avvia il gioco: DXNKEL indica all’avvio la GPU che usa.",
+  "Vendor": "Produttore",
+  "Adapter LUID": "LUID dell’adattatore",
+  "Why this GPU": "Perché questa GPU",
+  "Detected GPUs": "GPU rilevate",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Le opzioni di generazione fotogrammi della scheda Gioca si riferiscono a {0}, ma il gioco ha usato {1}."
 } satisfies Record<string, string>

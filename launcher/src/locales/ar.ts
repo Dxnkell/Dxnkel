@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "غير مقاس",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "تحسب معدلات الإطارات الإطارات التي تعرضها اللعبة فقط. لا يُقاس هنا ناتج توليد الإطارات.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "للمعلومات فقط: يختار DXNKEL محوّل الرسوميات بنفسه. لا تغيّر هذه القائمة هذا الاختيار.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (يحتاج DXNKEL إلى DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (يحتاج DXNKEL إلى DXR 1.1)",
+  "Used by the game": "تستخدمها اللعبة",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "أول وحدة رسوميات منفصلة، بترتيب الأداء العالي في Windows، اجتازت فحوصات DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "لم تجتز أي وحدة منفصلة فحوصات DXNKEL، لذا تُستخدم الوحدة المدمجة.",
+  "Matched by adapter LUID: {0}": "مطابقة بمعرّف LUID للمحوّل: {0}",
+  "Matched by PCI ID: {0}": "مطابقة بمعرّف PCI: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "تتشارك عدة وحدات مكتشفة معرّفات PCI هذه؛ لا يمكن تحديد أيها استخدمت اللعبة.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "القائمة المكتشفة قديمة: تغيّر معرّف LUID للمحوّل. حدّث القائمة.",
+  "Not among the detected GPUs. Refresh the list.": "ليست ضمن الوحدات المكتشفة. حدّث القائمة.",
+  "Runtime selected GPU": "وحدة الرسوميات التي اختارها وقت التشغيل",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "ابدأ اللعبة: يذكر DXNKEL عند بدئه وحدة الرسوميات التي يستخدمها.",
+  "Vendor": "الشركة المصنّعة",
+  "Adapter LUID": "معرّف LUID للمحوّل",
+  "Why this GPU": "سبب اختيار هذه الوحدة",
+  "Detected GPUs": "وحدات الرسوميات المكتشفة",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "خيارات توليد الإطارات في تبويب اللعب تخص {0}، لكن اللعبة استخدمت {1}."
 } satisfies Record<string, string>

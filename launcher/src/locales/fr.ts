@@ -1385,5 +1385,20 @@ export default {
   "Not measured": "Non mesuré",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Les fréquences d’images ne comptent que les images rendues par le jeu. La sortie de la génération d’images n’est pas mesurée ici.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "À titre d’information : DXNKEL choisit lui-même son adaptateur graphique. Cette liste ne modifie pas ce choix.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL nécessite DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL nécessite DXR 1.1)",
+  "Used by the game": "Utilisée par le jeu",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "Le premier GPU dédié, dans l’ordre haute performance de Windows, ayant réussi les vérifications de DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Aucun GPU dédié n’a réussi les vérifications de DXNKEL : le GPU intégré est utilisé.",
+  "Matched by adapter LUID: {0}": "Associé par LUID d’adaptateur : {0}",
+  "Matched by PCI ID: {0}": "Associé par ID PCI : {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Plusieurs GPU détectés partagent ces ID PCI ; impossible de dire lequel le jeu utilise.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "La liste détectée n’est plus à jour : le LUID de l’adaptateur a changé. Actualisez la liste.",
+  "Not among the detected GPUs. Refresh the list.": "Absent des GPU détectés. Actualisez la liste.",
+  "Runtime selected GPU": "GPU choisi par le runtime",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Lancez le jeu : DXNKEL indique au démarrage le GPU qu’il utilise.",
+  "Vendor": "Fabricant",
+  "Adapter LUID": "LUID de l’adaptateur",
+  "Why this GPU": "Pourquoi ce GPU",
+  "Detected GPUs": "GPU détectés",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Les options de génération d’images de l’onglet Jouer concernent {0}, mais le jeu a utilisé {1}."
 } satisfies Record<string, string>

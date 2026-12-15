@@ -675,14 +675,77 @@ def gpu_report(root="/", probe=None):
             "platform": "linux", "notes": notes}
 
 
+GPU_RUNTIME_LINE = re.compile(
+    r"\bruntime adapter: vendor=0x([0-9a-f]{4}) device=0x([0-9a-f]{4}) luid=([0-9a-f]{8}:[0-9a-f]{8}) "
+    r"vram_mib=(\d+) shared_mib=(\d+) uma=(true|false|unknown) reason=(discrete|integrated-fallback|unknown) "
+    r"driver=(\S+) name=(.*)$", re.I)
+
+
+def parse_runtime_adapter(text):
+    """The adapter larp-gpu's host.rs logged it selected, or None for any other line."""
+    match = GPU_RUNTIME_LINE.search(re.sub(r"\x1b\[[0-9;]*m", "", text).rstrip())
+    if not match:
+        return None
+    return {"vendorId": int(match[1], 16), "deviceId": int(match[2], 16), "luid": match[3].lower(),
+            "vramMib": int(match[4]), "sharedMib": int(match[5]),
+            "uma": None if match[6] == "unknown" else match[6] == "true", "reason": match[7],
+            "driver": None if match[8] == "unknown" else match[8], "name": match[9].strip()}
+
+
+def match_runtime_adapter(gpus, runtime):
+    """LUID first; else PCI ids, only when unique among adapters without a LUID; never the name."""
+    for i, gpu in enumerate(gpus):
+        if (gpu.get("adapterLuid") or "").lower() == runtime["luid"]:
+            return ("luid", [i])
+    same = [i for i, g in enumerate(gpus)
+            if (g["identity"]["pciVendorId"], g["identity"]["pciDeviceId"]) == (runtime["vendorId"], runtime["deviceId"])]
+    without = [i for i in same if not gpus[i].get("adapterLuid")]
+    if len(without) == 1:
+        return ("pci", without)
+    if without:
+        return ("ambiguous", without)
+    return ("stale", same) if same else ("none", [])
+
+
+def runtime_text(report, runtime):
+    """The "Runtime selected GPU" part of the Tk GPU tab."""
+    lines = ["Runtime selected GPU"]
+    if not runtime:
+        return lines + ["  Unknown. Start the game: DXNKEL reports the GPU it uses when it starts.", ""]
+    gpus = report.get("gpus", []) if report else []
+    kind, idx = match_runtime_adapter(gpus, runtime)
+    why = {"discrete": "first discrete GPU that passed DXNKEL's checks",
+           "integrated-fallback": "no discrete GPU passed DXNKEL's checks; integrated GPU used"}.get(runtime["reason"], "unknown")
+    found = {"luid": "matched by adapter LUID", "pci": "matched by PCI ID",
+             "ambiguous": "several detected GPUs share these PCI IDs; cannot tell which",
+             "stale": "detected list is out of date; refresh", "none": "not among the detected GPUs"}[kind]
+    lines += [
+        f"  {runtime['name']}",
+        f"  PCI ID        {runtime['vendorId']:04x}:{runtime['deviceId']:04x}",
+        f"  Adapter LUID  {runtime['luid']}",
+        f"  Dedicated VRAM        {runtime['vramMib'] / 1024:.1f} GiB",
+        f"  Shared system memory  {runtime['sharedMib'] / 1024:.1f} GiB (not physical VRAM)",
+        f"  Driver        {runtime['driver'] or 'Unavailable'}",
+        f"  Why this GPU  {why}",
+        f"  Detected list {found}" + (f": {gpus[idx[0]]['identity']['modelName']}" if kind in ("luid", "pci") else ""),
+        # The runtime runs under Wine/Proton here: its DXGI is DXVK/vkd3d-proton's.
+        "  Under Wine/Proton the runtime sees DXVK's adapter; its vendor or device ID can differ",
+        "  from the hardware's (DXVK can present NVIDIA GPUs as AMD).",
+        "",
+    ]
+    return lines
+
+
 def _gib(value):
     return "Unavailable" if value is None else f"{value / 1024 ** 3:.1f} GiB"
 
 
-def gpu_text(report):
+def gpu_text(report, runtime=None):
     """Plain-text panel for the Tk GPU tab."""
     status = report.get("status")
     lines = ["Information only: DXNKEL chooses its graphics adapter itself.", ""]
+    lines += runtime_text(report, runtime)
+    lines.append("Detected GPUs")
     if status == "noHardwareFound":
         lines.append("No graphics card was found. Software renderers are not listed.")
     elif status in ("detectionError", "detectionUnavailable"):
@@ -834,6 +897,7 @@ class Launcher:
         self.gpu_text.pack(fill="both", expand=True)
         self.gpu_events = queue.Queue(maxsize=4)
         self.gpu_report = None
+        self.runtime_adapter = None
         log_actions = ttk.Frame(self.logtab)
         log_actions.pack(side="bottom", fill="x", pady=(8, 0))
         ttk.Label(log_actions, text="Last 1,500 lines. Review paths before sharing.", foreground=muted).pack(side="left")
@@ -879,10 +943,7 @@ class Launcher:
             self.root.after(50, self.poll_gpus)
             return
         self.gpu_report = report
-        self.gpu_text.configure(state="normal")
-        self.gpu_text.delete("1.0", "end")
-        self.gpu_text.insert("end", gpu_text(report))
-        self.gpu_text.configure(state="disabled")
+        self.show_gpus()
         count = len(report.get("gpus", []))
         self.gpu_status.set({"available": f"{count} graphics card(s) found. Information only.",
                              "noHardwareFound": "No graphics card found.",
@@ -944,7 +1005,18 @@ class Launcher:
         threading.Thread(target=execute, args=(steps, env, self.events), daemon=True).start()
         self.root.after(60, self.poll)
 
+    def show_gpus(self):
+        self.gpu_text.configure(state="normal")
+        self.gpu_text.delete("1.0", "end")
+        self.gpu_text.insert("end", gpu_text(self.gpu_report or {"gpus": []}, self.runtime_adapter))
+        self.gpu_text.configure(state="disabled")
+
     def append(self, lines):
+        for line in lines:
+            selected = parse_runtime_adapter(line)
+            if selected:
+                self.runtime_adapter = selected
+                self.show_gpus()
         follow = self.log.yview()[1] >= 0.99
         self.log.configure(state="normal")
         self.log.insert("end", "\n".join(lines) + "\n")

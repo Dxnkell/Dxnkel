@@ -155,6 +155,11 @@ fn raw_from_desc(
             source: MemorySource::Dxgi,
         },
         source: DetectionSource::Dxgi,
+        // Same form as larp-gpu's `runtime adapter:` line (host.rs).
+        adapter_luid: Some(format!(
+            "{:08x}:{:08x}",
+            desc.AdapterLuid.HighPart as u32, desc.AdapterLuid.LowPart
+        )),
         ..AdapterExtras::default()
     };
     (raw, extras)

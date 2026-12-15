@@ -159,3 +159,71 @@ class DesktopGpuTab(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def runtime_line(vendor, device, luid="00000000:0000a002", name="NVIDIA GeForce RTX 4070", **kw):
+    fields = {"uma": "false", "reason": "discrete", "driver": "550.54.14", **kw}
+    return (f"INFO larp_gpu::host: runtime adapter: vendor=0x{vendor:04x} device=0x{device:04x} luid={luid} "
+            f"vram_mib=12288 shared_mib=16384 uma={fields['uma']} reason={fields['reason']} "
+            f"driver={fields['driver']} name={name}")
+
+
+class RuntimeAdapterSync(unittest.TestCase):
+    """Phase 5.1: the adapter the runtime logs it selected, kept apart from detection (simulated)."""
+
+    def test_parser_reads_the_line_host_rs_is_tested_to_write(self):
+        host = (REPO / "crates" / "larp-gpu" / "src" / "host.rs").read_text()
+        start = host.index("fn runtime_adapter_line_is_machine_readable()")
+        literal = re.search(r'"(runtime adapter: [^"]*)"', host[start:], re.S)[1]
+        literal = re.sub(r"\\\r?\n\s*", "", literal)
+        self.assertEqual(launcher.parse_runtime_adapter(literal), {
+            "vendorId": 0x10DE, "deviceId": 0x2786, "luid": "00000000:0000d1f3", "vramMib": 12288,
+            "sharedMib": 16384, "uma": False, "reason": "discrete", "driver": "32.15.6102.6102",
+            "name": "NVIDIA GeForce RTX 4070"})
+        self.assertIsNone(launcher.parse_runtime_adapter("host device: selected hardware adapter"))
+        colored = launcher.parse_runtime_adapter("\x1b[2m" + runtime_line(0x8086, 0x7D55, uma="true",
+                                                 reason="integrated-fallback", driver="unknown") + "\x1b[0m")
+        self.assertEqual((colored["uma"], colored["reason"], colored["driver"]), (True, "integrated-fallback", None))
+
+    def test_linux_matches_by_unique_pci_ids_never_by_name(self):
+        gpus = launcher.gpu_report(FIXTURES / "multi-gpu")["gpus"]  # Intel MTL + NVIDIA RTX 4070, no LUIDs
+        rt = launcher.parse_runtime_adapter(runtime_line(0x10DE, 0x2786))
+        self.assertEqual(launcher.match_runtime_adapter(gpus, rt), ("pci", [1]))
+        same_name = launcher.parse_runtime_adapter(runtime_line(0x10DE, 0x2704))
+        self.assertEqual(launcher.match_runtime_adapter(gpus, same_name), ("none", []))
+        twins = [gpus[1], gpus[1]]
+        self.assertEqual(launcher.match_runtime_adapter(twins, rt), ("ambiguous", [0, 1]))
+        stale = [dict(gpus[1], adapterLuid="00000000:0000ffff")]
+        self.assertEqual(launcher.match_runtime_adapter(stale, rt), ("stale", [0]))
+        exact = [dict(gpus[1], adapterLuid="00000000:0000a002")]
+        self.assertEqual(launcher.match_runtime_adapter(exact, rt), ("luid", [0]))
+
+    def test_panel_says_unknown_until_the_runtime_reports(self):
+        report = launcher.gpu_report(FIXTURES / "multi-gpu")
+        text = launcher.gpu_text(report)
+        self.assertIn("Runtime selected GPU\n  Unknown.", text)
+        self.assertIn("Detected GPUs", text)
+        text = launcher.gpu_text(report, launcher.parse_runtime_adapter(runtime_line(0x10DE, 0x2786)))
+        self.assertIn("Detected list matched by PCI ID: NVIDIA AD104 [GeForce RTX 4070]", text)
+        self.assertIn("first discrete GPU", text)
+        self.assertIn("(not physical VRAM)", text)
+        self.assertIn("DXVK", text)
+
+
+@unittest.skipUnless(os.environ.get("DISPLAY"), "needs a display (run under xvfb-run)")
+class DesktopRuntimeAdapter(unittest.TestCase):
+    def test_runtime_line_in_the_log_updates_the_gpu_tab(self):
+        import tkinter as tk
+        root = tk.Tk()
+        self.addCleanup(root.destroy)
+        with tempfile.TemporaryDirectory() as tmp:
+            app = launcher.Launcher(root, Path(tmp) / "settings.json")
+            deadline = time.monotonic() + 5
+            while app.gpu_button.instate(["disabled"]) and time.monotonic() < deadline:
+                root.update()
+                time.sleep(0.005)
+            self.assertIn("Unknown.", app.gpu_text.get("1.0", "end"))
+            app.append(["some other line", runtime_line(0x10DE, 0x2786)])
+            self.assertEqual(app.runtime_adapter["deviceId"], 0x2786)
+            self.assertIn("NVIDIA GeForce RTX 4070", app.gpu_text.get("1.0", "end"))
+            self.assertIn("runtime adapter:", app.log.get("1.0", "end"))  # still logged

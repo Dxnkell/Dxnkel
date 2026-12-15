@@ -4,7 +4,8 @@
 // performance limited to what the runtime actually measures. Pure rendering:
 // main.ts owns the state and the refresh.
 
-import type { GpuDevice, GpuIdentityReport, GpuSupport, LiveTelemetry } from './types'
+import type { GpuDevice, GpuIdentityReport, GpuSupport, Hardware, LiveTelemetry } from './types'
+import { launcherDiffers, matchRuntimeAdapter, type RuntimeAdapter, type RuntimeMatch } from './runtimeAdapter'
 import { t } from './i18n'
 import { esc } from './ui'
 
@@ -173,7 +174,7 @@ function row(label: string, value: string, hint = ''): string {
   return `<div class="gpu-fact"><dt>${esc(label)}</dt><dd><bdi>${esc(value)}</bdi>${hint ? ` <span class="gpu-hint">${esc(hint)}</span>` : ''}</dd></div>`
 }
 
-export function renderGpuCard(gpu: GpuDevice, index: number): string {
+export function renderGpuCard(gpu: GpuDevice, index: number, usedByGame = false): string {
   const id = gpu.identity
   const mem = memoryView(gpu)
   const kind = kindLabel(gpu.gpuKind)
@@ -198,6 +199,7 @@ export function renderGpuCard(gpu: GpuDevice, index: number): string {
         <span class="gpu-vendor" data-vendor="${esc(id.class.vendor)}">${esc(vendorLabel(id.class.vendor))}</span>
         <h2 class="gpu-name" id="gpu-name-${index}">${esc(id.modelName)}</h2>
         ${kind ? `<span class="runtime-tag">${esc(kind)}</span>` : ''}
+        ${usedByGame ? `<span class="gpu-badge" data-state="supported">${esc(t('Used by the game'))}</span>` : ''}
       </header>
       <dl class="gpu-facts">
         ${row(t('Architecture'), architectureLabel(id.class.architecture), confidence)}
@@ -220,6 +222,64 @@ export interface GpuPanelState {
   report?: GpuIdentityReport
   loading: boolean
   error?: string
+  /** The adapter the game's runtime logged; undefined until it has started. */
+  runtime?: RuntimeAdapter
+  /** The GPU the Play tab's options describe (hardware_info). */
+  launcherGpu?: Hardware
+}
+
+const VENDOR_IDS: Record<number, string> = { 0x1002: 'amd', 0x10de: 'nvidia', 0x8086: 'intel' }
+
+const REASONS: Record<RuntimeAdapter['reason'], { detail: string }> = {
+  discrete: { detail: "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks." },
+  'integrated-fallback': { detail: "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used." },
+  unknown: { detail: 'Unknown' },
+}
+
+function matchText(match: RuntimeMatch, gpus: readonly GpuDevice[]): string {
+  switch (match.kind) {
+    case 'luid':
+      return t('Matched by adapter LUID: {0}', gpus[match.index].identity.modelName)
+    case 'pci':
+      return t('Matched by PCI ID: {0}', gpus[match.index].identity.modelName)
+    case 'ambiguous':
+      return t('Several detected GPUs share these PCI IDs; which one the game used cannot be told.')
+    case 'stale':
+      return t('The detected list is out of date: the adapter LUID changed. Refresh the list.')
+    case 'none':
+      return t('Not among the detected GPUs. Refresh the list.')
+  }
+}
+
+/** The section for the adapter the game really uses, apart from the detected list. */
+export function renderRuntimeSection(state: GpuPanelState): string {
+  const rt = state.runtime
+  const gpus = state.report?.gpus ?? []
+  const head = `<h3 class="adv-section-title" id="gpu-runtime-title">${esc(t('Runtime selected GPU'))}</h3>`
+  if (!rt) {
+    return `<section class="gpu-runtime" aria-labelledby="gpu-runtime-title">${head}
+      ${row(t('GPU'), t('Unknown'))}
+      <p class="gpu-hint">${esc(t('Start the game: DXNKEL reports the GPU it uses when it starts.'))}</p></section>`
+  }
+  const match = matchRuntimeAdapter(gpus, rt)
+  const matched = match.kind === 'luid' || match.kind === 'pci' ? gpus[match.index] : undefined
+  const differs = launcherDiffers(state.launcherGpu, rt)
+  const warn = differs
+    ? `<p class="gpu-status warn" role="alert">${esc(t("The Play tab's frame generation options describe {0}, but the game used {1}.", state.launcherGpu?.gpu ?? '', rt.name))}</p>`
+    : ''
+  return `<section class="gpu-runtime" aria-labelledby="gpu-runtime-title">${head}${warn}
+    <dl class="gpu-facts">
+      ${row(t('GPU'), rt.name)}
+      ${row(t('Vendor'), vendorLabel(VENDOR_IDS[rt.vendorId] ?? 'unknown'))}
+      ${row(t('PCI ID'), `${hex4(rt.vendorId)}:${hex4(rt.deviceId)}`)}
+      ${row(t('Adapter LUID'), rt.luid)}
+      ${row(t('Architecture'), matched ? architectureLabel(matched.identity.class.architecture) : t('Unknown'))}
+      ${row(t('Dedicated VRAM'), bytes(rt.vramMib * 1024 * 1024))}
+      ${row(t('Shared system memory'), bytes(rt.sharedMib * 1024 * 1024), t('Not physical VRAM'))}
+      ${row(t('Driver'), rt.driver ?? t('Unavailable'))}
+      ${row(t('Why this GPU'), t(REASONS[rt.reason].detail))}
+    </dl>
+    <p class="gpu-hint">${esc(matchText(match, gpus))}</p></section>`
 }
 
 export function renderGpuStatus(state: GpuPanelState): string {
@@ -266,14 +326,18 @@ export function renderPerformance(telemetry: LiveTelemetry, running: boolean): s
 export function renderGpuPanel(state: GpuPanelState, telemetry: LiveTelemetry, running: boolean): string {
   const gpus = state.report?.gpus ?? []
   const multi = gpus.length > 1
+  const match = state.runtime ? matchRuntimeAdapter(gpus, state.runtime) : undefined
+  const used = match && (match.kind === 'luid' || match.kind === 'pci') ? match.index : -1
   return `
     <div class="gpu-panel">
       <div class="gpu-toolbar">
         <p class="gpu-hint">${esc(t('Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.'))}</p>
         <button type="button" class="btn sm" data-gpu-refresh ${state.loading ? 'disabled' : ''}>${esc(t('Refresh'))}</button>
       </div>
+      ${renderRuntimeSection(state)}
+      <h3 class="adv-section-title">${esc(t('Detected GPUs'))}</h3>
       ${renderGpuStatus(state)}
-      <div class="gpu-cards${multi ? ' multi' : ''}">${gpus.map(renderGpuCard).join('')}</div>
+      <div class="gpu-cards${multi ? ' multi' : ''}">${gpus.map((g, i) => renderGpuCard(g, i, i === used)).join('')}</div>
       ${renderPerformance(telemetry, running)}
     </div>`
 }

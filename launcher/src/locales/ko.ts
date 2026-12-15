@@ -1353,5 +1353,20 @@ export default {
   "Not measured": "측정 안 됨",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "프레임 속도는 게임이 렌더링한 프레임만 셉니다. 프레임 생성 출력은 여기서 측정하지 않습니다.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "정보 표시 전용입니다. DXNKEL은 그래픽 어댑터를 스스로 선택하며 이 목록은 그 선택을 바꾸지 않습니다.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL에는 DXR 1.1이 필요합니다)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL에는 DXR 1.1이 필요합니다)",
+  "Used by the game": "게임에서 사용 중",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "Windows 고성능 순서에서 DXNKEL 검사를 통과한 첫 번째 외장 GPU입니다.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "DXNKEL 검사를 통과한 외장 GPU가 없어 내장 GPU를 사용합니다.",
+  "Matched by adapter LUID: {0}": "어댑터 LUID로 일치: {0}",
+  "Matched by PCI ID: {0}": "PCI ID로 일치: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "감지된 여러 GPU가 이 PCI ID를 공유하여 게임이 어느 것을 사용했는지 알 수 없습니다.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "감지된 목록이 오래되었습니다. 어댑터 LUID가 변경되었으니 목록을 새로 고치세요.",
+  "Not among the detected GPUs. Refresh the list.": "감지된 GPU 중에 없습니다. 목록을 새로 고치세요.",
+  "Runtime selected GPU": "런타임이 선택한 GPU",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "게임을 시작하세요. DXNKEL이 시작할 때 사용하는 GPU를 알려 줍니다.",
+  "Vendor": "제조사",
+  "Adapter LUID": "어댑터 LUID",
+  "Why this GPU": "이 GPU를 쓰는 이유",
+  "Detected GPUs": "감지된 GPU",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "플레이 탭의 프레임 생성 옵션은 {0} 기준이지만 게임은 {1}을(를) 사용했습니다."
 } satisfies Record<string, string>

@@ -105,7 +105,7 @@ it does not mean the refusal was observed on a real card.
 | 5 | Low | DXR tier 1.0 shown as plain "DXR 1.0" although the runtime needs tier 1.1. | **Fixed** (panel wording, 13 languages) |
 | 6 | Low | Identity crate listed adapters in display order, not the runtime's high-performance order. | **Fixed** |
 | 7 | Low | `dxnkel-gpu-probe --all` ran the Linux detector on Windows (Phase 4.5 Windows CI probe output was therefore invalid). | **Fixed in Phase 4.6** |
-| 8 | Low | Multi-GPU: the launcher's `hardware_info` takes the first high-performance adapter, while `host.rs` additionally requires a usable D3D12 device (shader model 6.6) and prefers a discrete GPU. If the first adapter fails those checks, the Play tab's frame-generation options describe a different GPU than the one the runtime uses. | **Open** — documented; fixing it means sharing `host.rs`'s device check with the launcher (Phase 5 candidate). |
+| 8 | Low | Multi-GPU: the launcher's `hardware_info` takes the first high-performance adapter, while `host.rs` additionally requires a usable D3D12 device (shader model 6.6) and prefers a discrete GPU. If the first adapter fails those checks, the Play tab's frame-generation options describe a different GPU than the one the runtime uses. | **Mitigated (Phase 5.1)** — the runtime now logs the adapter it selected and why; both launchers show it beside the detected list and warn on a mismatch (`docs/runtime-gpu-selection.md`). The selection itself is unchanged. |
 | 9 | Info | Linux NVIDIA without Vulkan: no VRAM figure (the proprietary driver exposes none in sysfs). | By design — shown as "Unavailable" |
 | 10 | Info | Linux launcher without the native probe does not query Vulkan. | By design — stated in the report notes |
 
