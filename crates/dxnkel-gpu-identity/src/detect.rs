@@ -286,6 +286,8 @@ pub struct VulkanInfo {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct AdapterExtras {
     pub pci_bus_id: Option<String>,
+    /// DXGI adapter LUID as `HighPart:LowPart` in hex (Windows only).
+    pub adapter_luid: Option<String>,
     pub driver_name: Option<String>,
     pub gpu_kind: GpuKind,
     pub memory: GpuMemory,
@@ -336,6 +338,11 @@ pub struct GpuDeviceInfo {
     /// PCI bus id (`0000:03:00.0`), when the platform exposes it.
     #[cfg_attr(feature = "serde", serde(default))]
     pub pci_bus_id: Option<String>,
+    /// DXGI adapter LUID (`HighPart:LowPart`, hex) on Windows: the key the
+    /// runtime's `runtime adapter:` log line uses, so the adapter the game
+    /// really runs on can be matched exactly (Phase 5.1).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub adapter_luid: Option<String>,
     /// Kernel / OS driver name (e.g. `amdgpu`, `nvidia`, `i915`, `xe`).
     #[cfg_attr(feature = "serde", serde(default))]
     pub driver_name: Option<String>,
@@ -442,6 +449,7 @@ pub fn classify_adapter_with(raw: &RawAdapter, extras: AdapterExtras) -> GpuDevi
         ray_tracing_runtime,
         detection_status,
         pci_bus_id: extras.pci_bus_id,
+        adapter_luid: extras.adapter_luid,
         driver_name: extras.driver_name,
         gpu_kind,
         memory: extras.memory,

@@ -422,6 +422,7 @@ fn card_adapter(card: &DrmCard, vk: Option<&VulkanInfo>) -> GpuDeviceInfo {
     };
     let extras = AdapterExtras {
         pci_bus_id: card.pci_bus_id.clone(),
+        adapter_luid: None,
         driver_name: card.driver.clone(),
         gpu_kind,
         memory,
@@ -493,6 +494,7 @@ fn vulkan_only_adapter(v: &VulkanInfo) -> GpuDeviceInfo {
     raw.shared_system_memory = memory.shared_system_memory_bytes.unwrap_or(0);
     let extras = AdapterExtras {
         pci_bus_id: v.pci_bus_id.clone(),
+        adapter_luid: None,
         driver_name: v.driver_name.clone(),
         gpu_kind: v.device_kind,
         memory,
