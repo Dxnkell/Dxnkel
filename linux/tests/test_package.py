@@ -19,7 +19,7 @@ SHADERS = (
     "shader-replace/0123456789abcdef.pixel.interface",
 )
 FILES = (
-    "LICENSE", "CHANGELOG.md", "README.md", "dxnkel.exe",
+    "LICENSE", "NOTICE", "CHANGELOG.md", "README.md", "dxnkel.exe",
     "licenses/D3D12MA-LICENSE.txt", "licenses/D3D12MA-NOTICES.txt",
     "licenses/VI-Ultrawide-CREDITS.txt", "linux/README.md",
     "linux/common.sh", "linux/run.sh", "linux/setup.sh", *SHADERS,
