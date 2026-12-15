@@ -3,14 +3,14 @@
 Resume point for a new session. Read this first, then check `git status`,
 the open pull requests and the latest CI runs before doing anything.
 
-_Last updated: 2026-12-15 (Phase 4.6, PR open)._
+_Last updated: 2026-12-15 (Phase 4.7 branch ready; Phase 5 branch prepared)._
 
 ## Approved plan (one continuous task)
 
 1. Phase 4.5 — Linux GPU detection — **merged (#11, 10253dc)**
-2. Phase 4.6 — launcher GPU panel (Tauri + Tk, 13 languages) — **in review (PR open)**
-3. Phase 4.7 — AMD / NVIDIA / Intel compatibility validation — not started
-4. Phase 5 — GPU optimization engine and benchmark — not started
+2. Phase 4.6 — launcher GPU panel (Tauri + Tk, 13 languages) — **PR #12**
+3. Phase 4.7 — AMD / NVIDIA / Intel compatibility validation — **branch `claude/gpu-compatibility`**
+4. Phase 5 — GPU optimization engine and benchmark — **branch `claude/gpu-optimization`** (local worktree `/home/user/dxnkel-wt5`, on top of 4.7)
 
 Rules in force: one branch and one PR per phase; separate commits; merge only
 when **both** Windows and Linux CI are green; never report simulated tests as
@@ -57,15 +57,30 @@ clean; screenshots at 1400 px / 820 px / Arabic RTL without overflow; Linux
 launcher 37/37 under xvfb (`/usr/bin/python3.12` here, the system Python with
 Tk); crate tests + golden pass.
 
+## Phase 4.7 (branch `claude/gpu-compatibility`)
+
+Commits: `284927a` classification false-positive fixes (Quadro RTX, RTX A,
+GTX/MX, Radeon HD 7700, UHD 630) in Rust and Python + golden (54 cases);
+`5443a19` panel-vs-Play DLSS FG consistency test; `9d622b6` DXGI adapters in
+high-performance order; `4726642` DXR 1.0 shown as insufficient (13
+languages); `3481f90` `docs/gpu-compatibility.md`. One open issue: launcher
+`hardware_info` vs `host.rs` adapter choice on multi-GPU (documented).
+
+## Phase 5 (branch `claude/gpu-optimization`)
+
+Commits: `8ad2182` `scripts/bench_ab.py` + bench summary additions (p95,
+p99.9, shared memory, sources, unmeasured), Linux CI runs `test_bench_*.py`;
+`ee0bbef` `docs/performance-profile.md`. No runtime optimization applied, no
+FPS claim: everything performance-related is NOT RUN — HARDWARE REQUIRED.
+
 ## Next steps
 
-1. Wait for the Phase 4.6 PR CI (Windows + Linux); fix failures; merge.
-2. Phase 4.7 known classification bugs to fix (found during 4.5):
-   - "Quadro RTX 4000/5000" match `RTX 40`/`RTX 50` and become Ada/Blackwell.
-   - Bare "7700/7600" match "Radeon HD 7700" (GCN) as RDNA 3.
-4. Phase 5: profiling report first; benchmark recorder (p95/p99, 0.1% low,
-   per-metric source/availability); A/B tooling; settings in `dxnkel-config`
-   default off. No runtime optimization without a measurement.
+1. Merge order: PR #12 (4.6) → 4.7 PR → Phase 5 PR, each only with both CIs
+   green; rebase the next branch on `main` after each merge.
+2. Final report (24 sections) as PDF + markdown.
+3. After merging, the next real step is hardware: run the procedure in
+   `docs/gpu-compatibility.md` §5 and the A/B procedure in
+   `docs/performance-profile.md` §9 on physical AMD, NVIDIA and Intel GPUs.
 
 ## Useful commands
 
