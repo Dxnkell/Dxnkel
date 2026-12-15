@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod auth;
 mod bindings;
 mod config;
 mod cpu;
@@ -505,6 +506,33 @@ fn import_saves(state: State<'_, Launcher>, source: PathBuf, data_dir: PathBuf) 
     reply(save_import::import_saves(&source, &data_dir))
 }
 
+// DXNKEL account: free access gated by Discord login + official-server
+// membership. The whole loopback + PKCE flow runs off the UI thread. There is
+// no purchase, subscription or licence command here.
+#[tauri::command]
+async fn discord_account(auth: State<'_, auth::AuthState>) -> Reply<auth::Account> {
+    let auth = auth.inner().clone();
+    async_runtime::spawn_blocking(move || reply(auth::status(&auth)))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn discord_login(auth: State<'_, auth::AuthState>) -> Reply<auth::Account> {
+    let auth = auth.inner().clone();
+    async_runtime::spawn_blocking(move || reply(auth::login(&auth)))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn discord_logout(auth: State<'_, auth::AuthState>) -> Reply<()> {
+    let auth = auth.inner().clone();
+    async_runtime::spawn_blocking(move || reply(auth::logout(&auth)))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 fn open_link(name: String) -> Reply<()> {
     reply((|| {
@@ -654,6 +682,7 @@ fn main() {
     std::hint::black_box(BUILD_ID);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(auth::AuthState::default())
         .setup(|app| {
             updater::cleanup_old_launcher();
             let legacy = Path::new("F:/UserData/larp-launcher");
@@ -723,6 +752,9 @@ fn main() {
             pc_fix,
             find_saves,
             import_saves,
+            discord_account,
+            discord_login,
+            discord_logout,
         ])
         .run(tauri::generate_context!())
         .expect("LARP Launcher failed to start");
