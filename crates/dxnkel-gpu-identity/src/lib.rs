@@ -35,6 +35,7 @@
 #![deny(unsafe_code)]
 
 pub mod detect;
+pub mod report;
 
 use std::borrow::Cow;
 

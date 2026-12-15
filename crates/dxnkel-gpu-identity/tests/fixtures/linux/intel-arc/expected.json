@@ -1,0 +1,23 @@
+{
+  "description": "Intel Arc A770 (DG2) on i915",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 32902,
+      "deviceId": 22176,
+      "name": "Intel DG2 [Arc A770]",
+      "architecture": "xeHpg",
+      "confidence": "confirmed",
+      "pciBusId": "0000:03:00.0",
+      "driver": "i915",
+      "driverVersion": null,
+      "dedicatedVramBytes": null,
+      "sharedSystemMemoryBytes": null,
+      "usedBytes": null,
+      "memorySource": "unavailable",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

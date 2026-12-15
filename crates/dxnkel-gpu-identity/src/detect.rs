@@ -34,6 +34,23 @@ use crate::GpuIdentity;
 
 #[cfg(windows)]
 pub mod dxgi;
+pub mod linux;
+#[cfg(feature = "vulkan")]
+pub mod vulkan;
+
+/// Query Vulkan when the `vulkan` feature is built in. A missing loader or
+/// driver is an [`Err`] describing why, never a panic; detection then carries
+/// on from DXGI or sysfs alone.
+pub fn vulkan_probe() -> Result<Vec<VulkanInfo>, linux::VulkanStatus> {
+    #[cfg(feature = "vulkan")]
+    {
+        vulkan::probe().map_err(linux::VulkanStatus::Unavailable)
+    }
+    #[cfg(not(feature = "vulkan"))]
+    {
+        Err(linux::VulkanStatus::NotBuilt)
+    }
+}
 
 /// Microsoft Basic Render Driver (WARP): a software rasteriser, not a GPU.
 const WARP_VENDOR_ID: u16 = 0x1414;

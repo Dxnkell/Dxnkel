@@ -1,0 +1,23 @@
+{
+  "description": "AMD Radeon RX 6800 XT on amdgpu with memory counters",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 4098,
+      "deviceId": 29631,
+      "name": "AMD Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]",
+      "architecture": "rdna2",
+      "confidence": "confirmed",
+      "pciBusId": "0000:03:00.0",
+      "driver": "amdgpu",
+      "driverVersion": null,
+      "dedicatedVramBytes": 17163091968,
+      "sharedSystemMemoryBytes": 16777216000,
+      "usedBytes": 1073741824,
+      "memorySource": "sysfs",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

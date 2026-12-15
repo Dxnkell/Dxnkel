@@ -11,9 +11,22 @@ publish.workspace = true
 # Optional: JSON (de)serialization of the public model, behind the `serde`
 # feature so the pure model stays dependency-free when it is not needed.
 serde = { version = "1", features = ["derive"], optional = true }
+# Optional: Vulkan physical-device facts. The loader is opened at run time
+# (`dlopen`), so a machine without Vulkan still builds, runs and detects.
+ash = { version = "0.38", default-features = false, features = ["loaded", "std"], optional = true }
+
+# Only the `dxnkel-gpu-probe` CLI needs JSON output.
+serde_json = { version = "1", optional = true }
 
 [features]
 serde = ["dep:serde"]
+vulkan = ["dep:ash"]
+# The `dxnkel-gpu-probe` command-line tool.
+cli = ["serde", "vulkan", "dep:serde_json"]
+
+[[bin]]
+name = "dxnkel-gpu-probe"
+required-features = ["cli"]
 
 [dev-dependencies]
 serde_json = "1"
