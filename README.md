@@ -1,8 +1,8 @@
 # DXNKEL
 
-**DXNKEL is an experimental Windows x64 compatibility layer and gaming runtime based on [VODKA](https://github.com/skuza-oss/vodka) by skuza.** It aims to run a compatible Xbox Series title on Windows using a game copy supplied by the user.
+**DXNKEL is an experimental Windows x64 compatibility layer and gaming runtime.** It aims to run a compatible Xbox Series title on Windows using a game copy supplied by the user.
 
-DXNKEL builds on the VODKA v0.7.1 codebase (`0585b40`) and develops additional runtime, GPU, frame-pacing, launcher, hardware-detection, and performance-monitoring capabilities.
+DXNKEL develops runtime, GPU, frame-pacing, launcher, hardware-detection, and performance-monitoring capabilities on top of a GPL-3.0 upstream codebase (full upstream credit in [NOTICE](https://github.com/Dxnkell/Dxnkel/blob/main/NOTICE)).
 
 The project focuses on measurable performance, hardware compatibility, low-latency rendering, and support for modern GPU technologies from NVIDIA, AMD, and Intel.
 
@@ -10,7 +10,7 @@ The project focuses on measurable performance, hardware compatibility, low-laten
 
 **This repository does not contain game files, game code, game assets, saves, caches, or proprietary SDK binaries.** You must supply your own legally obtained game copy.
 
-DXNKEL is not affiliated with the game's developer or publisher, Microsoft, NVIDIA, AMD, Intel, or the VODKA project.
+DXNKEL is not affiliated with the game's developer or publisher, Microsoft, NVIDIA, AMD, or Intel.
 
 ---
 
@@ -301,8 +301,7 @@ For the latest verified status, consult the project's engineering reports and CI
 
 ## Documentation
 
-- [VODKA upstream repository](https://github.com/skuza-oss/vodka)
-- [VODKA documentation](https://github.com/Dxnkell/Dxnkel/blob/main/docs/VODKA-README.md)
+- [Upstream credits & third-party licenses (NOTICE)](https://github.com/Dxnkell/Dxnkel/blob/main/NOTICE)
 - [FPS profiles](https://github.com/Dxnkell/Dxnkel/blob/main/docs/fps-profiles.md)
 - [Linux launcher guide](https://github.com/Dxnkell/Dxnkel/blob/main/linux/README.md)
 - [Changelog](https://github.com/Dxnkell/Dxnkel/blob/main/CHANGELOG.md)
@@ -326,14 +325,14 @@ For the latest verified status, consult the project's engineering reports and CI
 
 ## License and attribution
 
-DXNKEL is licensed under **GPL-3.0-or-later**, the same license as the VODKA codebase.
+DXNKEL is licensed under **GPL-3.0-or-later**.
 
 See:
 
 - [LICENSE](https://github.com/Dxnkell/Dxnkel/blob/main/LICENSE)
 - [NOTICE](https://github.com/Dxnkell/Dxnkel/blob/main/NOTICE)
 
-DXNKEL is a fork of VODKA by skuza. Upstream attribution and applicable third-party licenses must be preserved.
+DXNKEL is a GPL-3.0 project built on upstream free software. Upstream attribution and applicable third-party licenses are preserved in [NOTICE](https://github.com/Dxnkell/Dxnkel/blob/main/NOTICE), [LICENSE](https://github.com/Dxnkell/Dxnkel/blob/main/LICENSE), and `docs/`.
 
 Every binary release must be accompanied by the complete corresponding source code required by the GPL-3.0-or-later license.
 
