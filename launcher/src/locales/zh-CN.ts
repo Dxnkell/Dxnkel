@@ -1338,5 +1338,20 @@ export default {
   "Not measured": "未测量",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "帧率只统计游戏渲染的帧。此处不测量帧生成的输出。",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "仅供参考：DXNKEL 会自行选择图形适配器。此列表不会改变该选择。",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0（DXNKEL 需要 DXR 1.1）"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0（DXNKEL 需要 DXR 1.1）",
+  "Used by the game": "游戏正在使用",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "按 Windows 高性能顺序，第一个通过 DXNKEL 检查的独立 GPU。",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "没有独立 GPU 通过 DXNKEL 检查，因此使用集成 GPU。",
+  "Matched by adapter LUID: {0}": "按适配器 LUID 匹配：{0}",
+  "Matched by PCI ID: {0}": "按 PCI ID 匹配：{0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "多个检测到的 GPU 具有这些 PCI ID，无法确定游戏使用的是哪一个。",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "检测到的列表已过时：适配器 LUID 已更改。请刷新列表。",
+  "Not among the detected GPUs. Refresh the list.": "不在检测到的 GPU 中。请刷新列表。",
+  "Runtime selected GPU": "运行时选择的 GPU",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "启动游戏：DXNKEL 会在启动时报告所用的 GPU。",
+  "Vendor": "厂商",
+  "Adapter LUID": "适配器 LUID",
+  "Why this GPU": "为何选择此 GPU",
+  "Detected GPUs": "检测到的 GPU",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "“开始”选项卡中的帧生成选项针对 {0}，但游戏使用的是 {1}。"
 } satisfies Record<string, string>

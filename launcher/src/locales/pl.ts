@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "Nie mierzono",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Liczba klatek obejmuje tylko klatki renderowane przez grę. Wyjście generowania klatek nie jest tu mierzone.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Tylko informacja: DXNKEL sam wybiera kartę graficzną. Ta lista nie zmienia tego wyboru.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL wymaga DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL wymaga DXR 1.1)",
+  "Used by the game": "Używana przez grę",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "Pierwsza dedykowana karta w kolejności wysokiej wydajności systemu Windows, która przeszła testy DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Żadna dedykowana karta nie przeszła testów DXNKEL, więc używana jest zintegrowana.",
+  "Matched by adapter LUID: {0}": "Dopasowano po LUID karty: {0}",
+  "Matched by PCI ID: {0}": "Dopasowano po identyfikatorze PCI: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Kilka wykrytych kart ma te identyfikatory PCI; nie da się ustalić, której użyła gra.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "Wykryta lista jest nieaktualna: zmienił się LUID karty. Odśwież listę.",
+  "Not among the detected GPUs. Refresh the list.": "Nie ma jej wśród wykrytych kart. Odśwież listę.",
+  "Runtime selected GPU": "GPU wybrany przez runtime",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Uruchom grę: DXNKEL przy starcie podaje używany GPU.",
+  "Vendor": "Producent",
+  "Adapter LUID": "LUID karty",
+  "Why this GPU": "Dlaczego ten GPU",
+  "Detected GPUs": "Wykryte karty",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Opcje generowania klatek na karcie Graj dotyczą {0}, ale gra użyła {1}."
 } satisfies Record<string, string>

@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "Não medido",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "As taxas de quadros contam apenas os quadros que o jogo renderiza. A saída da geração de quadros não é medida aqui.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Apenas informativo: o DXNKEL escolhe o adaptador gráfico sozinho. Esta lista não altera essa escolha.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (o DXNKEL precisa de DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (o DXNKEL precisa de DXR 1.1)",
+  "Used by the game": "Usada pelo jogo",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "A primeira GPU dedicada, na ordem de alto desempenho do Windows, que passou nas verificações do DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Nenhuma GPU dedicada passou nas verificações do DXNKEL, então a GPU integrada é usada.",
+  "Matched by adapter LUID: {0}": "Correspondida pelo LUID do adaptador: {0}",
+  "Matched by PCI ID: {0}": "Correspondida pelo ID PCI: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Várias GPUs detectadas têm esses IDs PCI; não é possível saber qual o jogo usou.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "A lista detectada está desatualizada: o LUID do adaptador mudou. Atualize a lista.",
+  "Not among the detected GPUs. Refresh the list.": "Não está entre as GPUs detectadas. Atualize a lista.",
+  "Runtime selected GPU": "GPU escolhida pelo runtime",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Inicie o jogo: o DXNKEL informa ao iniciar a GPU que usa.",
+  "Vendor": "Fabricante",
+  "Adapter LUID": "LUID do adaptador",
+  "Why this GPU": "Por que esta GPU",
+  "Detected GPUs": "GPUs detectadas",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "As opções de geração de quadros da aba Jogar descrevem {0}, mas o jogo usou {1}."
 } satisfies Record<string, string>

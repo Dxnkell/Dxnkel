@@ -1138,5 +1138,20 @@ export default {
   "Not measured": "Ölçülmedi",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Kare hızları yalnızca oyunun işlediği kareleri sayar. Kare oluşturma çıktısı burada ölçülmez.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Yalnızca bilgi amaçlıdır: DXNKEL grafik bağdaştırıcısını kendisi seçer. Bu liste o seçimi değiştirmez.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL için DXR 1.1 gerekir)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL için DXR 1.1 gerekir)",
+  "Used by the game": "Oyun bunu kullanıyor",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "Windows'un yüksek performans sırasında DXNKEL denetimlerini geçen ilk harici GPU.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Hiçbir harici GPU DXNKEL denetimlerini geçemedi; bu yüzden tümleşik GPU kullanılıyor.",
+  "Matched by adapter LUID: {0}": "Bağdaştırıcı LUID'iyle eşleşti: {0}",
+  "Matched by PCI ID: {0}": "PCI kimliğiyle eşleşti: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Algılanan birden fazla GPU bu PCI kimliklerini taşıyor; oyunun hangisini kullandığı belirlenemiyor.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "Algılanan liste güncel değil: bağdaştırıcı LUID'i değişmiş. Listeyi yenileyin.",
+  "Not among the detected GPUs. Refresh the list.": "Algılanan GPU'lar arasında yok. Listeyi yenileyin.",
+  "Runtime selected GPU": "Runtime'ın seçtiği GPU",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Oyunu başlatın: DXNKEL başlarken kullandığı GPU'yu bildirir.",
+  "Vendor": "Üretici",
+  "Adapter LUID": "Bağdaştırıcı LUID",
+  "Why this GPU": "Neden bu GPU",
+  "Detected GPUs": "Algılanan GPU'lar",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Oyna sekmesindeki kare oluşturma seçenekleri {0} için, ancak oyun {1} kullandı."
 } satisfies Record<string, string>

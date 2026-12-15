@@ -1397,5 +1397,20 @@ export default {
   "Not measured": "Не измеряется",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "Частота учитывает только кадры, которые отрисовывает игра. Вывод генерации кадров здесь не измеряется.",
   "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "Только для информации: DXNKEL сам выбирает видеоадаптер. Этот список не меняет этот выбор.",
-  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (для DXNKEL нужен DXR 1.1)"
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (для DXNKEL нужен DXR 1.1)",
+  "Used by the game": "Используется игрой",
+  "The first discrete GPU, in Windows' high-performance order, that passed DXNKEL's checks.": "Первый дискретный GPU в порядке высокой производительности Windows, прошедший проверки DXNKEL.",
+  "No discrete GPU passed DXNKEL's checks, so the integrated GPU is used.": "Ни один дискретный GPU не прошёл проверки DXNKEL, поэтому используется встроенный.",
+  "Matched by adapter LUID: {0}": "Сопоставлено по LUID адаптера: {0}",
+  "Matched by PCI ID: {0}": "Сопоставлено по PCI ID: {0}",
+  "Several detected GPUs share these PCI IDs; which one the game used cannot be told.": "Несколько обнаруженных GPU имеют эти PCI ID; какой из них использовала игра, определить нельзя.",
+  "The detected list is out of date: the adapter LUID changed. Refresh the list.": "Обнаруженный список устарел: LUID адаптера изменился. Обновите список.",
+  "Not among the detected GPUs. Refresh the list.": "Нет среди обнаруженных GPU. Обновите список.",
+  "Runtime selected GPU": "GPU, выбранный runtime",
+  "Start the game: DXNKEL reports the GPU it uses when it starts.": "Запустите игру: DXNKEL при запуске сообщает, какой GPU использует.",
+  "Vendor": "Производитель",
+  "Adapter LUID": "LUID адаптера",
+  "Why this GPU": "Почему этот GPU",
+  "Detected GPUs": "Обнаруженные GPU",
+  "The Play tab's frame generation options describe {0}, but the game used {1}.": "Параметры генерации кадров на вкладке «Играть» относятся к {0}, но игра использовала {1}."
 } satisfies Record<string, string>
