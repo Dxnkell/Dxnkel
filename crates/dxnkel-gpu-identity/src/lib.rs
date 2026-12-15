@@ -29,8 +29,9 @@
 //!   and is given safe, conservative capabilities.
 
 // The model layer below contains no `unsafe`, and `deny` keeps it that way.
-// Only the Windows-only `detect::dxgi` FFI module opts back in locally with
-// `#[allow(unsafe_code)]`; no other module may.
+// Only the two FFI modules, `detect::dxgi` (Windows) and `detect::vulkan`
+// (`vulkan` feature), opt back in locally with `#[allow(unsafe_code)]`; no
+// other module may.
 #![deny(unsafe_code)]
 
 pub mod detect;
@@ -66,6 +67,8 @@ pub enum Architecture {
     Blackwell,
     // Intel
     XeLp,
+    /// Meteor Lake / Arrow Lake integrated "Intel Arc Graphics" (Xe-LPG).
+    XeLpg,
     XeHpg,
     Xe2,
     Unknown,
@@ -293,28 +296,96 @@ fn nvidia_arch(name: &str) -> (Architecture, DetectionConfidence) {
     (arch, DetectionConfidence::Tentative)
 }
 
-/// Intel Arc Alchemist (DG2, Xe-HPG) desktop device ids: a small verified seed
-/// (A770 / A750 / A380). Expanded from Intel's public PCI list in a later slice.
-fn arc_alchemist_device(device: u16) -> bool {
-    matches!(device, 0x56A0 | 0x56A1 | 0x56A5)
+// Intel device ids, generated from the Linux kernel's
+// include/drm/intel/pciids.h (torvalds/linux master @ 741be8d29b7e) and kept
+// sorted for binary search. Each table holds one GPU family only.
+
+/// Xe-LP (Gen12): Tiger Lake, Rocket Lake, DG1, Alder Lake S/P/N, Raptor Lake
+/// S/U/P. Integrated UHD / Iris Xe graphics (and the DG1 discrete card).
+const INTEL_XE_LP_IDS: &[u16] = &[
+    0x4626, 0x4628, 0x462A, 0x4680, 0x4682, 0x4688, 0x468A, 0x468B, 0x4690, 0x4692, 0x4693, 0x46A0,
+    0x46A1, 0x46A2, 0x46A3, 0x46A6, 0x46A8, 0x46AA, 0x46B0, 0x46B1, 0x46B2, 0x46B3, 0x46C0, 0x46C1,
+    0x46C2, 0x46C3, 0x46D0, 0x46D1, 0x46D2, 0x46D3, 0x46D4, 0x4905, 0x4906, 0x4907, 0x4908, 0x4909,
+    0x4C80, 0x4C8A, 0x4C8B, 0x4C8C, 0x4C90, 0x4C9A, 0x9A40, 0x9A49, 0x9A59, 0x9A60, 0x9A68, 0x9A70,
+    0x9A78, 0x9AC0, 0x9AC9, 0x9AD9, 0x9AF8, 0xA720, 0xA721, 0xA780, 0xA781, 0xA782, 0xA783, 0xA788,
+    0xA789, 0xA78A, 0xA78B, 0xA7A0, 0xA7A1, 0xA7A8, 0xA7A9, 0xA7AA, 0xA7AB, 0xA7AC, 0xA7AD,
+];
+
+/// Xe-HPG: Arc Alchemist (DG2 G10/G11/G12: desktop, embedded and mobile) and
+/// Arctic Sound-M.
+const INTEL_XE_HPG_IDS: &[u16] = &[
+    0x5690, 0x5691, 0x5692, 0x5693, 0x5694, 0x5695, 0x5696, 0x5697, 0x56A0, 0x56A1, 0x56A2, 0x56A3,
+    0x56A4, 0x56A5, 0x56A6, 0x56B0, 0x56B1, 0x56B2, 0x56B3, 0x56BA, 0x56BB, 0x56BC, 0x56BD, 0x56BE,
+    0x56BF, 0x56C0, 0x56C1, 0x56C2,
+];
+
+/// Xe-LPG: Meteor Lake and Arrow Lake integrated "Intel Arc Graphics".
+const INTEL_XE_LPG_IDS: &[u16] = &[
+    0x7D40, 0x7D41, 0x7D45, 0x7D51, 0x7D55, 0x7D60, 0x7D67, 0x7DD1, 0x7DD5, 0xB640,
+];
+
+/// Xe2: Arc Battlemage (BMG) discrete and Lunar Lake integrated graphics.
+const INTEL_XE2_IDS: &[u16] = &[
+    0x6420, 0x64A0, 0x64B0, 0xE202, 0xE209, 0xE20B, 0xE20C, 0xE20D, 0xE210, 0xE211, 0xE212, 0xE216,
+    0xE220, 0xE221, 0xE222, 0xE223,
+];
+
+/// Intel architecture from a verified device-id table, if the id is listed.
+fn intel_arch_from_id(device: u16) -> Option<Architecture> {
+    [
+        (INTEL_XE_LP_IDS, Architecture::XeLp),
+        (INTEL_XE_LPG_IDS, Architecture::XeLpg),
+        (INTEL_XE_HPG_IDS, Architecture::XeHpg),
+        (INTEL_XE2_IDS, Architecture::Xe2),
+    ]
+    .into_iter()
+    .find_map(|(ids, arch)| ids.binary_search(&device).is_ok().then_some(arch))
 }
 
 fn intel_arch(device: u16, name: &str) -> (Architecture, DetectionConfidence) {
-    if arc_alchemist_device(device) {
-        return (Architecture::XeHpg, DetectionConfidence::Confirmed);
+    if let Some(arch) = intel_arch_from_id(device) {
+        return (arch, DetectionConfidence::Confirmed);
     }
+    match intel_arch_from_name(name) {
+        Some(arch) => (arch, DetectionConfidence::Tentative),
+        None => (Architecture::Unknown, DetectionConfidence::Unknown),
+    }
+}
+
+/// Name fallback for an id outside the tables. "Arc" alone is ambiguous (it
+/// names discrete Alchemist and Battlemage cards and several integrated
+/// families), so only the model token after it decides; anything else stays
+/// unknown rather than guessed.
+fn intel_arch_from_name(name: &str) -> Option<Architecture> {
     let n = name.to_ascii_lowercase();
-    if has_word(&n, "arc") {
-        // Battlemage (Xe2) B-series vs Alchemist (Xe-HPG) A-series, by name.
-        if n.contains("battlemage") || n.contains("arc b") {
-            return (Architecture::Xe2, DetectionConfidence::Tentative);
-        }
-        return (Architecture::XeHpg, DetectionConfidence::Tentative);
+    let tokens: Vec<&str> = n
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|t| !t.is_empty() && *t != "r" && *t != "tm")
+        .collect();
+    if let Some(i) = tokens.iter().position(|t| *t == "arc") {
+        let model = tokens.get(i + 1).copied().unwrap_or("");
+        let series = |p: char| {
+            model
+                .strip_prefix(p)
+                .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+        };
+        let lunar_lake = model.ends_with('v') && model.starts_with(|c: char| c.is_ascii_digit());
+        return if series('a') {
+            Some(Architecture::XeHpg)
+        } else if series('b') || lunar_lake || n.contains("battlemage") {
+            // B-series (Battlemage) or Lunar Lake's "Arc 140V / 130V".
+            Some(Architecture::Xe2)
+        } else if model == "graphics" {
+            // Meteor Lake / Arrow Lake integrated "Intel Arc Graphics".
+            Some(Architecture::XeLpg)
+        } else {
+            None
+        };
     }
-    if n.contains("iris xe") || n.contains("xe graphics") {
-        return (Architecture::XeLp, DetectionConfidence::Tentative);
+    if n.contains("iris xe") || n.contains("uhd graphics") || n.contains("xe graphics") {
+        return Some(Architecture::XeLp);
     }
-    (Architecture::Unknown, DetectionConfidence::Unknown)
+    None
 }
 
 /// Whether `haystack` (already lowercased) contains `word` as a whole word,
@@ -335,7 +406,9 @@ fn name_has_gtx(name: &str) -> bool {
 }
 
 fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities {
-    use Architecture::{Ada, Ampere, Blackwell, Rdna2, Rdna3, Rdna4, Turing, Xe2, XeHpg, XeLp};
+    use Architecture::{
+        Ada, Ampere, Blackwell, Rdna2, Rdna3, Rdna4, Turing, Xe2, XeHpg, XeLp, XeLpg,
+    };
     use Support::Supported;
 
     let known_vendor = !matches!(vendor, Vendor::Unknown);
@@ -359,9 +432,9 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
             Ada | Blackwell => {
                 Support::needs_runtime("Hardware-eligible; confirmed at runtime by Streamline")
             }
-            Turing | Ampere => {
-                Support::unsupported("DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU")
-            }
+            Turing | Ampere => Support::unsupported(
+                "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU",
+            ),
             _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),
         }
     };
@@ -369,9 +442,9 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
         Support::unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
     } else {
         match arch {
-            Blackwell => {
-                Support::needs_runtime("Hardware-eligible (RTX 50); confirmed at runtime by Streamline")
-            }
+            Blackwell => Support::needs_runtime(
+                "Hardware-eligible (RTX 50); confirmed at runtime by Streamline",
+            ),
             Turing | Ampere | Ada => {
                 Support::unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
             }
@@ -420,11 +493,15 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
             }
         }
         Vendor::Intel => match arch {
-            XeHpg | Xe2 => Supported,
-            XeLp => Support::unsupported("Intel integrated (Xe-LP) GPUs have no hardware ray tracing"),
+            XeLpg | XeHpg | Xe2 => Supported,
+            XeLp => {
+                Support::unsupported("Intel integrated (Xe-LP) GPUs have no hardware ray tracing")
+            }
             _ => Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check"),
         },
-        Vendor::Unknown => Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check"),
+        Vendor::Unknown => {
+            Support::needs_runtime("Confirmed at runtime by the Direct3D 12 feature check")
+        }
     };
 
     Capabilities {
@@ -542,10 +619,16 @@ mod tests {
         assert_eq!(arc.class.architecture, Architecture::XeHpg);
         assert_eq!(arc.class.confidence, DetectionConfidence::Confirmed);
 
+        // 0x9A49 (Tiger Lake GT2) is in the verified Xe-LP table.
         let igpu = intel_iris_xe();
         assert_eq!(igpu.class.vendor, Vendor::Intel);
         assert_eq!(igpu.class.architecture, Architecture::XeLp);
-        assert_eq!(igpu.class.confidence, DetectionConfidence::Tentative);
+        assert_eq!(igpu.class.confidence, DetectionConfidence::Confirmed);
+
+        // An id outside the tables falls back to the name, tentatively.
+        let named = GpuIdentity::classify(0x8086, 0x0001, "Intel(R) Iris(R) Xe Graphics");
+        assert_eq!(named.class.architecture, Architecture::XeLp);
+        assert_eq!(named.class.confidence, DetectionConfidence::Tentative);
     }
 
     #[test]
@@ -611,7 +694,10 @@ mod tests {
         ));
         // RTX 50 (Blackwell): FG, MFG and NR all runtime-eligible.
         let bw = nvidia_rtx_5080().capabilities;
-        assert!(matches!(bw.dlss_frame_generation, Support::NeedsRuntimeCheck(_)));
+        assert!(matches!(
+            bw.dlss_frame_generation,
+            Support::NeedsRuntimeCheck(_)
+        ));
         assert!(matches!(
             bw.dlss_multi_frame_generation,
             Support::NeedsRuntimeCheck(_)
@@ -624,10 +710,22 @@ mod tests {
 
     #[test]
     fn ray_tracing_follows_the_hardware() {
-        assert_eq!(amd_rx_6800_xt().capabilities.ray_tracing, Support::Supported);
-        assert_eq!(amd_rx_7900_xtx().capabilities.ray_tracing, Support::Supported);
-        assert_eq!(nvidia_rtx_3070().capabilities.ray_tracing, Support::Supported);
-        assert_eq!(intel_arc_a770().capabilities.ray_tracing, Support::Supported);
+        assert_eq!(
+            amd_rx_6800_xt().capabilities.ray_tracing,
+            Support::Supported
+        );
+        assert_eq!(
+            amd_rx_7900_xtx().capabilities.ray_tracing,
+            Support::Supported
+        );
+        assert_eq!(
+            nvidia_rtx_3070().capabilities.ray_tracing,
+            Support::Supported
+        );
+        assert_eq!(
+            intel_arc_a770().capabilities.ray_tracing,
+            Support::Supported
+        );
         // GTX and Intel integrated have no hardware RT.
         assert!(matches!(
             nvidia_gtx_1660().capabilities.ray_tracing,
@@ -652,15 +750,21 @@ mod tests {
     fn vendor_falls_back_to_the_name_when_the_id_is_unfamiliar() {
         // Unfamiliar vendor id, but the name identifies the vendor.
         assert_eq!(
-            GpuIdentity::classify(0x0000, 0x0000, "NVIDIA GeForce RTX 4080").class.vendor,
+            GpuIdentity::classify(0x0000, 0x0000, "NVIDIA GeForce RTX 4080")
+                .class
+                .vendor,
             Vendor::Nvidia
         );
         assert_eq!(
-            GpuIdentity::classify(0x0000, 0x0000, "AMD Radeon RX 7800 XT").class.vendor,
+            GpuIdentity::classify(0x0000, 0x0000, "AMD Radeon RX 7800 XT")
+                .class
+                .vendor,
             Vendor::Amd
         );
         assert_eq!(
-            GpuIdentity::classify(0x0000, 0x0000, "Intel Arc B580").class.vendor,
+            GpuIdentity::classify(0x0000, 0x0000, "Intel Arc B580")
+                .class
+                .vendor,
             Vendor::Intel
         );
         // "architecture" must not be mistaken for an Intel "Arc".
@@ -672,8 +776,56 @@ mod tests {
 
     #[test]
     fn intel_battlemage_name_is_xe2() {
+        // 0xE20B is a verified Battlemage id.
         let b580 = GpuIdentity::classify(0x8086, 0xE20B, "Intel Arc B580 Graphics");
         assert_eq!(b580.class.architecture, Architecture::Xe2);
-        assert_eq!(b580.class.confidence, DetectionConfidence::Tentative);
+        assert_eq!(b580.class.confidence, DetectionConfidence::Confirmed);
+        // Name-only fallback stays tentative.
+        let named = GpuIdentity::classify(0x8086, 0x0001, "Intel Arc B570 Graphics");
+        assert_eq!(named.class.architecture, Architecture::Xe2);
+        assert_eq!(named.class.confidence, DetectionConfidence::Tentative);
+    }
+
+    #[test]
+    fn intel_integrated_arc_names_are_not_alchemist() {
+        // Meteor Lake "Intel Arc Graphics" is Xe-LPG, by id and by name.
+        let mtl = GpuIdentity::classify(0x8086, 0x7D55, "Intel(R) Arc(TM) Graphics");
+        assert_eq!(mtl.class.architecture, Architecture::XeLpg);
+        assert_eq!(mtl.class.confidence, DetectionConfidence::Confirmed);
+        let mtl_named = GpuIdentity::classify(0x8086, 0x0001, "Intel(R) Arc(TM) Graphics");
+        assert_eq!(mtl_named.class.architecture, Architecture::XeLpg);
+        assert!(mtl.capabilities.ray_tracing.claims_support());
+        // Lunar Lake "Arc 140V" is Xe2.
+        let lnl = GpuIdentity::classify(0x8086, 0x0001, "Intel(R) Arc(TM) 140V GPU (16GB)");
+        assert_eq!(lnl.class.architecture, Architecture::Xe2);
+        // A bare, model-less "Arc" mention stays unknown instead of guessed.
+        let vague = GpuIdentity::classify(0x8086, 0x0001, "Intel Arc");
+        assert_eq!(vague.class.architecture, Architecture::Unknown);
+        // UHD Graphics 770 (Alder Lake-S, 0x4680) is a verified Xe-LP id.
+        let uhd = GpuIdentity::classify(0x8086, 0x4680, "Intel(R) UHD Graphics 770");
+        assert_eq!(uhd.class.architecture, Architecture::XeLp);
+        assert_eq!(uhd.class.confidence, DetectionConfidence::Confirmed);
+    }
+
+    #[test]
+    fn intel_id_tables_are_sorted_and_disjoint() {
+        let tables = [
+            INTEL_XE_LP_IDS,
+            INTEL_XE_LPG_IDS,
+            INTEL_XE_HPG_IDS,
+            INTEL_XE2_IDS,
+        ];
+        let mut all = Vec::new();
+        for t in tables {
+            assert!(
+                t.windows(2).all(|w| w[0] < w[1]),
+                "table must be sorted for binary search"
+            );
+            all.extend_from_slice(t);
+        }
+        let n = all.len();
+        all.sort_unstable();
+        all.dedup();
+        assert_eq!(all.len(), n, "a device id appears in two families");
     }
 }
