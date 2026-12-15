@@ -1,4 +1,4 @@
-//! NVIDIA DLSS 5 neural rendering ("DLSS-NR") on the title's finished
+//! NVIDIA DLSS neural rendering ("DLSS-NR") on the title's finished
 //! picture. Experimental and off by default. Enable via F10 or the launcher.
 //!
 //! Adapted from bangforyourbuck-sudo (VODKA #479, 27e8bae), with the
@@ -1258,7 +1258,7 @@ fn evaluate(
             s.retire(Box::new(feature));
             return give_up(if ran {
                 format!(
-                    "NGX did not make the feature ({result:#x}): the driver or the card does not offer DLSS 5 neural \
+                    "NGX did not make the feature ({result:#x}): the driver or the card does not offer DLSS neural \
                      rendering to this program (GeForce RTX 50 and a current driver are needed)"
                 )
             } else {

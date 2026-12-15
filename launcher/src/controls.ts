@@ -542,7 +542,7 @@ export const friendlyDescriptions: Record<string, string> = {
   upscaler: 'Boosts FPS by rendering fewer pixels.',
   upscaler_mode: 'Choose Quality for detail, Performance for speed or DLAA for native resolution.',
   ray_reconstruction: 'Uses DLSS to reduce noise in reflections and lighting.',
-  neural_rendering: 'Experimental DLSS 5 lighting and detail for RTX 50 cards. Needs an upscaler and NVIDIA\'s signed nvngx_dlssnr.dll in the dlss folder. Costs FPS.',
+  neural_rendering: 'Experimental DLSS-NR lighting and detail for RTX 50 cards. Needs an upscaler and NVIDIA\'s signed nvngx_dlssnr.dll in the dlss folder. Costs FPS.',
   neural_rendering_scale: 'Lower values cost less FPS but keep less fine detail.',
   upscaler_sharpening: 'Adjusts edge sharpness after upscaling.',
   upscaler_sharpener: 'RCAS reduces halos. CAS brings out fine detail.',

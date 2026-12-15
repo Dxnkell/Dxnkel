@@ -210,8 +210,8 @@ pub const REGISTRY: &[TechEntry] = &[
         note: "dlss.rs: replaces the title's FidelityFX upscaler with the card's newest DLSS.",
     },
     TechEntry {
-        id: "dlss-ray-reconstruction",
-        name: "DLSS Ray Reconstruction (DLSS-NR)",
+        id: "dlss-neural-rendering",
+        name: "DLSS Neural Rendering (DLSS-NR)",
         vendor: Vendor::Nvidia,
         latest_sdk: "DLSS 4.5 (user DLL)",
         hardware: "GeForce RTX 50",
@@ -657,7 +657,7 @@ mod tests {
         for id in [
             "dlss-frame-generation",
             "dlss-multi-frame-generation",
-            "dlss-ray-reconstruction",
+            "dlss-neural-rendering",
         ] {
             let e = entry(id).unwrap();
             assert!(
@@ -671,7 +671,7 @@ mod tests {
         for id in [
             "dlss-frame-generation",
             "dlss-multi-frame-generation",
-            "dlss-ray-reconstruction",
+            "dlss-neural-rendering",
         ] {
             assert!(matches!(
                 entry(id).unwrap().eligibility(&amp),

@@ -47,7 +47,7 @@ pub enum Target {
     Sharpener,
     /// DLSS Ray Reconstruction: 0 off, 1 on.
     RayReconstruction,
-    /// DLSS 5 neural rendering on the finished picture
+    /// DLSS neural rendering (DLSS-NR) on the finished picture
     /// (`larp_gpu::dlss::nr`, experimental): 0 off, 1 on.
     NeuralRendering,
     /// The size its model works at, each side as a part of the picture's
@@ -532,7 +532,7 @@ pub const SETTINGS: &[Setting] = &[
     Setting {
         key: "neural_rendering",
         page: Page::Picture,
-        label: "Neural Rendering (DLSS 5)",
+        label: "Neural Rendering (DLSS-NR)",
         about: "Experimental. Needs RTX 50 and DLSS, FSR or XeSS upscaling. Supply NVIDIA's signed nvngx_dlssnr.dll in the dlss folder. Costs FPS and VRAM.",
         target: Target::NeuralRendering,
         choices: &[c("off", 0.0), c("on", 1.0)],
