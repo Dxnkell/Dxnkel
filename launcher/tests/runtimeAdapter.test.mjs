@@ -138,3 +138,73 @@ test('the parser reads the exact line host.rs is tested to write', () => {
     uma: false, reason: 'discrete', driver: '32.15.6102.6102', name: 'NVIDIA GeForce RTX 4070',
   })
 })
+
+// --- Phase 5.2 (Part 9): matching and parser edge cases ---
+
+test('two LUID-less cards with the same PCI ids are ambiguous, not a match', () => {
+  // Linux sysfs has no LUIDs; two identical dGPUs share vendor+device.
+  const a = gpu(0x10de, 0x2786, 'NVIDIA GeForce RTX 4070')
+  const b = gpu(0x10de, 0x2786, 'NVIDIA GeForce RTX 4070')
+  const m = rt.matchRuntimeAdapter([a, b], rt.parseRuntimeAdapter(line(0x10de, 0x2786, '00000000:00000000', 'NVIDIA GeForce RTX 4070')))
+  assert.deepEqual(m, { kind: 'ambiguous', indexes: [0, 1] })
+})
+
+test('a runtime PCI id that no detected GPU has matches nothing', () => {
+  const m = rt.matchRuntimeAdapter([AMD_IGPU, NV_DGPU], rt.parseRuntimeAdapter(line(0x8086, 0x7d55, '00000000:0000f000', 'Intel(R) Arc(TM) Graphics')))
+  assert.deepEqual(m, { kind: 'none' })
+})
+
+test('an empty detected list never matches and never throws', () => {
+  const m = rt.matchRuntimeAdapter([], rt.parseRuntimeAdapter(line(0x10de, 0x2786, '00000000:0000a002', 'NVIDIA GeForce RTX 4070')))
+  assert.deepEqual(m, { kind: 'none' })
+})
+
+test('one LUID-less card among LUID-bearing ones still matches by PCI', () => {
+  // A refreshed Linux entry (no LUID) beside stale Windows entries with a LUID.
+  const linux = gpu(0x1002, 0x73bf, 'AMD Radeon RX 6800 XT')
+  const m = rt.matchRuntimeAdapter([NV_DGPU, linux], rt.parseRuntimeAdapter(line(0x1002, 0x73bf, '00000000:0000beef', 'AMD Radeon RX 6800 XT')))
+  assert.deepEqual(m, { kind: 'pci', index: 1 })
+})
+
+test('uma=unknown, reason=unknown and driver=unknown parse to null, not to a value', () => {
+  const r = rt.parseRuntimeAdapter(line(0x8086, 0x7d55, '00000000:0000a003', 'Intel(R) Arc(TM) Graphics', { uma: 'unknown', reason: 'unknown', driver: 'unknown' }))
+  assert.equal(r.uma, null)
+  assert.equal(r.reason, 'unknown')
+  assert.equal(r.driver, null)
+})
+
+test('an integrated-fallback adapter keeps uma=true and its reason', () => {
+  const r = rt.parseRuntimeAdapter(line(0x1002, 0x15bf, '00000000:0000a001', 'AMD Radeon 780M Graphics', { uma: 'true', reason: 'integrated-fallback' }))
+  assert.equal(r.uma, true)
+  assert.equal(r.reason, 'integrated-fallback')
+})
+
+test('upper-case hex vendor and device ids normalise to the same numbers', () => {
+  const upper = '2026-12-15T10:00:00.000Z  INFO larp_gpu::host: runtime adapter: vendor=0x10DE device=0x2786 ' +
+    'luid=0000ABCD:0000A002 vram_mib=12288 shared_mib=16384 uma=false reason=discrete driver=32.0.15.6094 name=NVIDIA GeForce RTX 4070'
+  const r = rt.parseRuntimeAdapter(upper)
+  assert.equal(r.vendorId, 0x10de)
+  assert.equal(r.deviceId, 0x2786)
+  assert.equal(r.luid, '0000abcd:0000a002')
+  assert.deepEqual(rt.matchRuntimeAdapter([NV_DGPU, gpu(0x10de, 0x2786, 'NVIDIA GeForce RTX 4070', '0000abcd:0000a002')], r), { kind: 'luid', index: 1 })
+})
+
+test('a line missing a field, or a plain log line, parses to null', () => {
+  assert.equal(rt.parseRuntimeAdapter('INFO larp_gpu::host: runtime adapter: vendor=0x10de device=0x2786 name=NVIDIA'), null)
+  assert.equal(rt.parseRuntimeAdapter('2026-12-15  INFO larp_gpu::host: selected hardware adapter'), null)
+  assert.equal(rt.parseRuntimeAdapter(''), null)
+})
+
+test('launcherDiffers: same vendor but a different name counts as a difference', () => {
+  const r = rt.parseRuntimeAdapter(line(0x10de, 0x2786, '00000000:0000a002', 'NVIDIA GeForce RTX 4070'))
+  // Same vendor, name the launcher shows differs (hardware_info has no device id).
+  assert.equal(rt.launcherDiffers({ gpu: 'NVIDIA GeForce RTX 4060', vendorId: 0x10de }, r), true)
+  // Different vendor entirely.
+  assert.equal(rt.launcherDiffers({ gpu: 'AMD Radeon RX 6800 XT', vendorId: 0x1002 }, r), true)
+  // Exact agreement, trimmed.
+  assert.equal(rt.launcherDiffers({ gpu: '  NVIDIA GeForce RTX 4070  ', vendorId: 0x10de }, r), false)
+  // Either side unknown → null, never a false positive.
+  assert.equal(rt.launcherDiffers(undefined, r), null)
+  assert.equal(rt.launcherDiffers({ gpu: 'NVIDIA GeForce RTX 4070', vendorId: null }, r), null)
+  assert.equal(rt.launcherDiffers({ gpu: 'NVIDIA GeForce RTX 4070', vendorId: 0x10de }, undefined), null)
+})
