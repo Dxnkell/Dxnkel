@@ -14,7 +14,7 @@ export type Language =
   | 'pl'
   | 'tr'
   | 'ko'
-export type Tab = 'Play' | 'Setup' | 'Settings' | 'Mods' | 'Runtimes' | 'Console'
+export type Tab = 'Play' | 'Setup' | 'Settings' | 'GPU' | 'Mods' | 'Runtimes' | 'Console'
 export type ProcessKind = 'play' | 'shaders' | 'profile'
 export type SettingsTab = 'graphics' | 'upscaling' | 'keybinds' | 'game' | 'advanced'
 export type SprintMode = 'click' | 'hold' | 'tap' | 'holda'
@@ -180,6 +180,74 @@ export interface LiveTelemetry {
   fps: number | null
   frameMs: number | null
   hasIntervalTotal?: boolean
+  /** 95th / 99th percentile of the times between the game's own presents, ms. */
+  p95Ms?: number | null
+  p99Ms?: number | null
+}
+
+/* GPU identity (the `gpu_identity` command, Rust crate dxnkel-gpu-identity). */
+export type GpuSupport = 'supported' | 'unknown' | { unsupported: string } | { needsRuntimeCheck: string }
+
+export interface GpuCapabilities {
+  fsrUpscaling: GpuSupport
+  fsrFrameGeneration: GpuSupport
+  dlssFrameGeneration: GpuSupport
+  dlssMultiFrameGeneration: GpuSupport
+  dlssNeuralRendering: GpuSupport
+  xessUpscaling: GpuSupport
+  xessFrameGeneration: GpuSupport
+  rayTracing: GpuSupport
+}
+
+export interface GpuIdentity {
+  pciVendorId: number
+  pciDeviceId: number
+  modelName: string
+  class: { vendor: string; architecture: string; confidence: string }
+  capabilities: GpuCapabilities
+}
+
+export interface GpuMemory {
+  dedicatedVramBytes: number | null
+  sharedSystemMemoryBytes: number | null
+  budgetBytes: number | null
+  usedBytes: number | null
+  source: string
+}
+
+export interface GpuVulkan {
+  apiVersion: string
+  deviceName: string
+  driverName: string | null
+  driverInfo: string | null
+  rayTracingPipeline: boolean
+  accelerationStructure: boolean
+  rayQuery: boolean
+}
+
+export interface GpuDevice {
+  identity: GpuIdentity
+  vramBytes: number
+  sharedMemoryBytes: number
+  driverVersion: string | null
+  dx12FeatureLevel: string | { other: number }
+  rayTracingRuntime: string
+  detectionStatus: string
+  /* Phase 4.5 fields; absent in older reports. */
+  pciBusId?: string | null
+  driverName?: string | null
+  gpuKind?: string
+  memory?: GpuMemory
+  vulkan?: GpuVulkan | null
+  source?: string
+}
+
+export interface GpuIdentityReport {
+  status: 'available' | 'noHardwareFound' | 'detectionError' | 'detectionUnavailable'
+  gpus: GpuDevice[]
+  reason: string | null
+  platform?: string
+  notes?: string[]
 }
 
 export interface Bindings {

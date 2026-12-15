@@ -1,0 +1,10 @@
+{
+  "status": "noHardwareFound",
+  "gpus": [],
+  "reason": null,
+  "platform": "linux",
+  "notes": [
+    "card0: skipped (no PCI vendor/device id)",
+    "Vulkan unavailable: --root given"
+  ]
+}

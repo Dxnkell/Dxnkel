@@ -1,5 +1,6 @@
 import { dlssFrameGenerationLimit, runtimePlan, vendor } from './runtimePlan'
 import { updateFrameMetrics } from './frameMetrics'
+import { renderGpuPanel, renderPerformance, type GpuPanelState } from './gpuPanel'
 import { renderMods, type ModChange, type ModList } from './mods'
 import { ShaderStats } from './shaderStats'
 import './mods.css'
@@ -65,6 +66,7 @@ import type {
   Bootstrap,
   Config,
   Definition,
+  GpuIdentityReport,
   Hardware,
   LaunchOptions,
   LiveTelemetry,
@@ -98,6 +100,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'Play', label: 'Play', icon: icons.play },
   { id: 'Setup', label: 'PC Setup', icon: icons.setup },
   { id: 'Settings', label: 'Settings', icon: icons.settings },
+  { id: 'GPU', label: 'GPU', icon: icons.gpu },
   { id: 'Mods', label: 'Mods', icon: icons.mods },
   { id: 'Runtimes', label: 'Runtimes', icon: icons.runtimes },
   { id: 'Console', label: 'Console', icon: icons.console },
@@ -141,6 +144,8 @@ let config: Config
 let tab: Tab = 'Play'
 let hardware: Hardware | undefined
 let hardwarePending = true
+let gpuPanel: GpuPanelState = { loading: false }
+let gpuRequest = 0
 let values: Values = {}
 let definitions = new Map<string, Definition>()
 let process: ProcessStatus | undefined
@@ -788,6 +793,7 @@ function ingestLogMetrics(line: LogLine): void {
   if (process?.active && process.kind === 'play' && updateFrameMetrics(telemetry, text)) {
     updateHeroLiveReadout()
     updateTopbarLiveChip()
+    if (tab === 'GPU') updateGpuPerformance()
   }
   if (process?.active && process.kind === 'shaders' && shaderStats.ingest(text)) updateShaderDrawer()
 
@@ -816,6 +822,8 @@ function getTopbarSubtitle(): string {
       return t('Check your PC for common problems.')
     case 'Settings':
       return t('Saves automatically. Restart the game to apply changes.')
+    case 'GPU':
+      return t('Graphics cards detected on this PC.')
     case 'Mods':
       return t('Changes apply the next time you play.')
     case 'Runtimes': {
@@ -3083,6 +3091,10 @@ function renderPane(): void {
       pane.innerHTML = renderSettings()
       drawSettingsTabContent()
       break
+    case 'GPU':
+      replaceContent(pane, renderGpuPanel(gpuPanel, telemetry, playing()))
+      if (!gpuPanel.report && !gpuPanel.loading && !gpuPanel.error) void detectGpus()
+      break
     case 'Mods':
       replaceContent(pane, renderMods(mods, config.paths.modsDir, config.launch.disableNativeMods, modsLocked()))
       break
@@ -4479,6 +4491,8 @@ function wireEvents(): void {
         await changePath(button.dataset.clearPath as keyof Paths | 'mfgUnlocker', '')
       } else if (button.dataset.process) {
         await launchProcess(button.dataset.process as ProcessKind)
+      } else if (button.dataset.gpuRefresh !== undefined) {
+        await detectGpus()
       } else if (button.dataset.runtime) {
         await runRuntimeAction(button.dataset.runtime, button.dataset.package)
       } else if (button.dataset.openRuntimeFolder !== undefined) {
@@ -5082,6 +5096,29 @@ async function main(): Promise<void> {
   void refreshSetup()
 
   void detectHardware().catch(error => setNotice(error, true))
+}
+
+function playing(): boolean {
+  return !!process?.active && process.kind === 'play'
+}
+
+function updateGpuPerformance(): void {
+  const section = document.querySelector('.gpu-perf')
+  if (section) section.outerHTML = renderPerformance(telemetry, playing())
+}
+
+/** Ask the backend for the GPU identity report. Never presents a failure as success. */
+async function detectGpus(): Promise<void> {
+  const serial = ++gpuRequest
+  gpuPanel = { ...gpuPanel, loading: true, error: undefined }
+  if (tab === 'GPU') renderPane()
+  try {
+    const report = await invoke<GpuIdentityReport>('gpu_identity')
+    if (serial === gpuRequest) gpuPanel = { report, loading: false }
+  } catch (error) {
+    if (serial === gpuRequest) gpuPanel = { report: gpuPanel.report, loading: false, error: backendText(String(error)) }
+  }
+  if (serial === gpuRequest && tab === 'GPU') renderPane()
 }
 
 async function detectHardware(): Promise<void> {

@@ -32,3 +32,14 @@ test('a cap or invalid count cannot change either reading', () => {
   }
   assert.deepEqual(stats, session())
 })
+
+test('the 95th and 99th percentile intervals come from the same window line', () => {
+  const stats = session()
+  // The exact format of crates/larp-gpu/src/host.rs Meter::intervals_line.
+  const line = 'INFO times between presents over 300 frames: shortest 15.9 ms, median 16.7, 95th percentile 18.2, 99th 24.5, longest 41.0; change from one to the next: median 0.4 ms, 95th percentile 2.1, largest 9.8; total interval 5000000 us'
+  assert.ok(updateFrameMetrics(stats, line))
+  assert.deepEqual([stats.p95Ms, stats.p99Ms], [18.2, 24.5])
+  // A window line without percentiles clears them instead of keeping stale values.
+  assert.ok(updateFrameMetrics(stats, report(300, 5000000)))
+  assert.deepEqual([stats.p95Ms, stats.p99Ms], [null, null])
+})
