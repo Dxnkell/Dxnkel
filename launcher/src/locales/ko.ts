@@ -1,6 +1,24 @@
 // Full Korean (ko) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "Dashboard": "대시보드",
+  "Overview": "개요",
+  "System": "시스템",
+  "Readiness": "준비 상태",
+  "Access": "접근",
+  "A live summary of your DXNKEL setup.": "DXNKEL 설정의 실시간 요약.",
+  "A live summary of your DXNKEL setup. Everything here reflects real launcher state — no numbers are invented.": "DXNKEL 설정의 실시간 요약입니다. 여기의 모든 것은 런처의 실제 상태를 반영하며, 어떤 수치도 지어내지 않습니다.",
+  "Game is running": "게임이 실행 중입니다",
+  "Live frame stats are on the Play tab.": "실시간 프레임 통계는 플레이 탭에 있습니다.",
+  "Ready to launch": "실행 준비 완료",
+  "Everything checks out. Open Play to start.": "모든 것이 준비되었습니다. 플레이를 열어 시작하세요.",
+  "Setup not finished": "설정이 완료되지 않음",
+  "Finish PC setup before launching.": "실행하기 전에 PC 설정을 완료하세요.",
+  "Open Play": "플레이 열기",
+  "Open Setup": "설정 열기",
+  "Live stats": "실시간 통계",
+  "Logical cores": "논리 코어",
+  "{0}/{1} verified": "{0}/{1} 확인됨",
   // DXNKEL Technologies panel (Phase 4.8)
   "Technologies": "기술",
   "Verified vendor technologies and your GPU support.": "검증된 공급업체 기술과 GPU 지원 여부.",

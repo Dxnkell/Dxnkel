@@ -1,5 +1,23 @@
 // Simplified Chinese launcher translations — originally contributed by @megumiss (PR #137).
 export default {
+  "Dashboard": "仪表板",
+  "Overview": "概览",
+  "System": "系统",
+  "Readiness": "就绪状态",
+  "Access": "访问",
+  "A live summary of your DXNKEL setup.": "你的 DXNKEL 配置的实时摘要。",
+  "A live summary of your DXNKEL setup. Everything here reflects real launcher state — no numbers are invented.": "你的 DXNKEL 配置的实时摘要。此处的一切都反映启动器的真实状态——不会编造任何数字。",
+  "Game is running": "游戏正在运行",
+  "Live frame stats are on the Play tab.": "实时帧率统计在“开始”标签页中。",
+  "Ready to launch": "可以启动",
+  "Everything checks out. Open Play to start.": "一切就绪。打开“开始”即可启动。",
+  "Setup not finished": "设置尚未完成",
+  "Finish PC setup before launching.": "启动前请先完成电脑设置。",
+  "Open Play": "打开“开始”",
+  "Open Setup": "打开设置",
+  "Live stats": "实时统计",
+  "Logical cores": "逻辑核心",
+  "{0}/{1} verified": "{0}/{1} 已验证",
   // DXNKEL Technologies panel (Phase 4.8)
   "Technologies": "技术",
   "Verified vendor technologies and your GPU support.": "已验证的厂商技术及你的 GPU 支持情况。",
