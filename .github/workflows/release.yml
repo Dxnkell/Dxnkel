@@ -1,0 +1,108 @@
+name: Release
+
+# Builds and publishes the portable Windows x64 release with scripts/build-release.ps1
+# when a vX.Y.Z tag is pushed, attaching dxnkel-win64.zip (containing dxnkel.exe and
+# dxnkel-launcher.exe), DXNKEL-Setup.exe, dxnkel-linux-x86_64.tar.gz and SHA256SUMS.txt
+# to a GitHub release. build-release.ps1 refuses a stale or foreign build and checks the
+# version in the launcher manifests against CHANGELOG.md, so bump those before tagging.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and release (e.g. v0.7.2)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Add the Windows MSVC Rust target
+        run: rustup target add x86_64-pc-windows-msvc
+
+      - name: Install pnpm
+        run: npm install --global pnpm@11.21.0
+
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+
+      - name: Locate the DirectX Shader Compiler (DXC)
+        # build-release.ps1 reads $env:DXC first; honour a DXC repository variable if one is
+        # set, otherwise use the newest dxc.exe from the runner's Windows SDK. Fail early and
+        # clearly rather than deep in the shader pass.
+        run: |
+          $dxc = if ($env:DXC_OVERRIDE) {
+            $env:DXC_OVERRIDE
+          } else {
+            Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\dxc.exe' -ErrorAction SilentlyContinue |
+              Sort-Object FullName -Descending | Select-Object -First 1 | ForEach-Object FullName
+          }
+          if (-not $dxc -or -not (Test-Path -LiteralPath $dxc -PathType Leaf)) {
+            throw 'dxc.exe not found. Set the DXC repository variable to a dxc.exe path.'
+          }
+          Write-Host "Using DXC at $dxc"
+          "DXC=$dxc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        env:
+          DXC_OVERRIDE: ${{ vars.DXC }}
+
+      - name: Build and package the portable release
+        run: .\scripts\build-release.ps1 -WithLinux
+
+      - name: Verify the packaged artifacts exist
+        run: |
+          $expected = @(
+            'dist\dxnkel-win64.zip',
+            'dist\DXNKEL-Setup.exe',
+            'dist\dxnkel-linux-x86_64.tar.gz',
+            'dist\SHA256SUMS.txt'
+          )
+          $missing = @($expected | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) })
+          if ($missing) { throw "Missing release artifacts: $($missing -join ', ')." }
+          Get-Content -LiteralPath 'dist\SHA256SUMS.txt'
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_INPUT: ${{ github.event.inputs.tag }}
+        run: |
+          $tag = if ($env:TAG_INPUT) { $env:TAG_INPUT } else { $env:GITHUB_REF_NAME }
+          $assets = @(
+            'dist\dxnkel-win64.zip',
+            'dist\DXNKEL-Setup.exe',
+            'dist\dxnkel-linux-x86_64.tar.gz',
+            'dist\SHA256SUMS.txt'
+          )
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $assets --clobber
+          } else {
+            gh release create $tag $assets --title "DXNKEL $tag" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Publishing the release for $tag failed." }
