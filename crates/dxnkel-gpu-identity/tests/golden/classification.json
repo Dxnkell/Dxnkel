@@ -287,7 +287,7 @@
       "vendorId": 4098
     },
     {
-      "architecture": "rdna3",
+      "architecture": "unknown",
       "capabilities": {
         "dlssFrameGeneration": {
           "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
@@ -300,13 +300,15 @@
         },
         "fsrFrameGeneration": "supported",
         "fsrUpscaling": "supported",
-        "rayTracing": "supported",
+        "rayTracing": {
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
+        },
         "xessFrameGeneration": {
           "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
         },
         "xessUpscaling": "supported"
       },
-      "confidence": "tentative",
+      "confidence": "unknown",
       "deviceId": 1,
       "name": "AMD Radeon HD 7700 Series",
       "vendor": "amd",
@@ -337,6 +339,168 @@
       "confidence": "unknown",
       "deviceId": 5567,
       "name": "AMD Radeon 780M Graphics",
+      "vendor": "amd",
+      "vendorId": 4098
+    },
+    {
+      "architecture": "rdna2",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 1,
+      "name": "AMD Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]",
+      "vendor": "amd",
+      "vendorId": 4098
+    },
+    {
+      "architecture": "rdna4",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 1,
+      "name": "AMD Navi 48 [Radeon RX 9070/9070 XT/9070 GRE]",
+      "vendor": "amd",
+      "vendorId": 4098
+    },
+    {
+      "architecture": "unknown",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": {
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
+        },
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "unknown",
+      "deviceId": 1,
+      "name": "AMD Navi 10 [Radeon RX 5600 OEM/5600 XT / 5700/5700 XT]",
+      "vendor": "amd",
+      "vendorId": 4098
+    },
+    {
+      "architecture": "rdna3",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 1,
+      "name": "AMD Radeon RX 7600S",
+      "vendor": "amd",
+      "vendorId": 4098
+    },
+    {
+      "architecture": "unknown",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": {
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
+        },
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "unknown",
+      "deviceId": 1,
+      "name": "AMD Radeon RX 590",
+      "vendor": "amd",
+      "vendorId": 4098
+    },
+    {
+      "architecture": "unknown",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": {
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
+        },
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "unknown",
+      "deviceId": 1,
+      "name": "AMD Radeon Pro W7900",
       "vendor": "amd",
       "vendorId": 4098
     },
@@ -499,16 +663,16 @@
       "vendorId": 4318
     },
     {
-      "architecture": "blackwell",
+      "architecture": "turing",
       "capabilities": {
         "dlssFrameGeneration": {
-          "needsRuntimeCheck": "Hardware-eligible; confirmed at runtime by Streamline"
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
         },
         "dlssMultiFrameGeneration": {
-          "needsRuntimeCheck": "Hardware-eligible (RTX 50); confirmed at runtime by Streamline"
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
         },
         "dlssNeuralRendering": {
-          "needsRuntimeCheck": "RTX 50 plus a signed nvngx_dlssnr.dll required; off by default"
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
         },
         "fsrFrameGeneration": "supported",
         "fsrUpscaling": "supported",
@@ -525,16 +689,16 @@
       "vendorId": 4318
     },
     {
-      "architecture": "unknown",
+      "architecture": "ampere",
       "capabilities": {
         "dlssFrameGeneration": {
-          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
         },
         "dlssMultiFrameGeneration": {
-          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
         },
         "dlssNeuralRendering": {
-          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
         },
         "fsrFrameGeneration": "supported",
         "fsrUpscaling": "supported",
@@ -544,7 +708,7 @@
         },
         "xessUpscaling": "supported"
       },
-      "confidence": "unknown",
+      "confidence": "tentative",
       "deviceId": 9392,
       "name": "NVIDIA RTX A4000",
       "vendor": "nvidia",
@@ -580,13 +744,13 @@
       "architecture": "unknown",
       "capabilities": {
         "dlssFrameGeneration": {
-          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
         },
         "dlssMultiFrameGeneration": {
-          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
         },
         "dlssNeuralRendering": {
-          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
         },
         "fsrFrameGeneration": "supported",
         "fsrUpscaling": "supported",
@@ -601,6 +765,244 @@
       "confidence": "unknown",
       "deviceId": 7040,
       "name": "NVIDIA GeForce GTX 1080",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "turing",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 7857,
+      "name": "Quadro RTX 4000",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "turing",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 7856,
+      "name": "NVIDIA TU104GL [Quadro RTX 5000]",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "ampere",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 8708,
+      "name": "NVIDIA GA102 [GeForce RTX 3090]",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "ada",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "needsRuntimeCheck": "Hardware-eligible; confirmed at runtime by Streamline"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 10464,
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "blackwell",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "needsRuntimeCheck": "Hardware-eligible; confirmed at runtime by Streamline"
+        },
+        "dlssMultiFrameGeneration": {
+          "needsRuntimeCheck": "Hardware-eligible (RTX 50); confirmed at runtime by Streamline"
+        },
+        "dlssNeuralRendering": {
+          "needsRuntimeCheck": "RTX 50 plus a signed nvngx_dlssnr.dll required; off by default"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 11185,
+      "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "blackwell",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "needsRuntimeCheck": "Hardware-eligible; confirmed at runtime by Streamline"
+        },
+        "dlssMultiFrameGeneration": {
+          "needsRuntimeCheck": "Hardware-eligible (RTX 50); confirmed at runtime by Streamline"
+        },
+        "dlssNeuralRendering": {
+          "needsRuntimeCheck": "RTX 50 plus a signed nvngx_dlssnr.dll required; off by default"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "tentative",
+      "deviceId": 11141,
+      "name": "NVIDIA GB202 [GeForce RTX 5090]",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "unknown",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+        },
+        "dlssMultiFrameGeneration": {
+          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+        },
+        "dlssNeuralRendering": {
+          "needsRuntimeCheck": "NVIDIA GPU; generation unknown, confirmed at runtime"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": "supported",
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "unknown",
+      "deviceId": 1,
+      "name": "NVIDIA RTX 5000",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "unknown",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": {
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
+        },
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "unknown",
+      "deviceId": 8093,
+      "name": "NVIDIA GeForce MX450",
+      "vendor": "nvidia",
+      "vendorId": 4318
+    },
+    {
+      "architecture": "unknown",
+      "capabilities": {
+        "dlssFrameGeneration": {
+          "unsupported": "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU"
+        },
+        "dlssMultiFrameGeneration": {
+          "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+        },
+        "dlssNeuralRendering": {
+          "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+        },
+        "fsrFrameGeneration": "supported",
+        "fsrUpscaling": "supported",
+        "rayTracing": {
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
+        },
+        "xessFrameGeneration": {
+          "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+        },
+        "xessUpscaling": "supported"
+      },
+      "confidence": "unknown",
+      "deviceId": 7216,
+      "name": "NVIDIA Quadro P2000",
       "vendor": "nvidia",
       "vendorId": 4318
     },
@@ -765,7 +1167,7 @@
       "vendorId": 32902
     },
     {
-      "architecture": "xeLp",
+      "architecture": "unknown",
       "capabilities": {
         "dlssFrameGeneration": {
           "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
@@ -779,14 +1181,14 @@
         "fsrFrameGeneration": "supported",
         "fsrUpscaling": "supported",
         "rayTracing": {
-          "unsupported": "Intel integrated (Xe-LP) GPUs have no hardware ray tracing"
+          "needsRuntimeCheck": "Confirmed at runtime by the Direct3D 12 feature check"
         },
         "xessFrameGeneration": {
           "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
         },
         "xessUpscaling": "supported"
       },
-      "confidence": "tentative",
+      "confidence": "unknown",
       "deviceId": 16018,
       "name": "Intel(R) UHD Graphics 630",
       "vendor": "intel",

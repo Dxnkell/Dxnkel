@@ -397,28 +397,57 @@ def gpu_vendor(vendor_id, name):
     return "unknown"
 
 
+def _model_number(word):
+    match = re.match(r"(\d+)", word or "")
+    return int(match[1]) if match and len(match[1]) == 4 else None
+
+
+def _after(words, key):
+    return words[words.index(key) + 1] if key in words and words.index(key) + 1 < len(words) else None
+
+
 def _amd_arch(device, name):
     if device != 0x73F0 and (0x73A0 <= device <= 0x73FF or 0x7420 <= device <= 0x743F):
         return "rdna2", "confirmed"
     if device in (0x7550, 0x7590):
         return "rdna4", "confirmed"
-    n = name.lower()
-    if "rx 90" in n or "9070" in n or "9060" in n:
-        return "rdna4", "tentative"
-    if any(k in n for k in ("rx 79", "rx 78", "rx 77", "rx 76", "7900", "7800", "7700", "7600")):
-        return "rdna3", "tentative"
-    if any(k in n for k in ("rx 69", "rx 68", "rx 67", "rx 66", "rx 65")):
-        return "rdna2", "tentative"
+    words = _gpu_words(name)
+    navi = _after(words, "navi")
+    if navi is not None:
+        arch = {"2": "rdna2", "3": "rdna3", "4": "rdna4"}.get(navi[:1]) if len(navi) == 2 else None
+        return (arch, "tentative") if arch else ("unknown", "unknown")
+    model = _model_number(_after(words, "rx"))
+    for low, arch in ((9000, "rdna4"), (7000, "rdna3"), (6000, "rdna2")):
+        if model is not None and low <= model <= low + 999:
+            return arch, "tentative"
     return "unknown", "unknown"
 
 
 def _nvidia_arch(name):
-    n = name.upper()
-    for arch, keys in (("blackwell", ("RTX 50", "BLACKWELL")), ("ada", ("RTX 40", "ADA")),
-                       ("ampere", ("RTX 30", "AMPERE")), ("turing", ("RTX 20", "GTX 16", "TURING"))):
-        if any(k in n for k in keys):
-            return arch, "tentative"
-    return "unknown", "unknown"
+    words = _gpu_words(name)
+    rtx = _after(words, "rtx")
+    arch = None
+    for key in ("blackwell", "ada", "ampere", "turing"):
+        if key in words:
+            arch = key
+            break
+    if arch is None:
+        for word in words:
+            if re.match(r"(gb2|ad1|ga1|tu1)\d\d", word):
+                arch = {"gb2": "blackwell", "ad1": "ada", "ga1": "ampere", "tu1": "turing"}[word[:3]]
+                break
+    if arch is None and "quadro" in words and "rtx" in words:
+        arch = "turing"
+    if arch is None and rtx and re.fullmatch(r"a\d+", rtx):
+        arch = "ampere"
+    if arch is None:
+        model = _model_number(rtx)
+        if model is not None and model % 1000:
+            arch = {5: "blackwell", 4: "ada", 3: "ampere", 2: "turing"}.get(model // 1000)
+    if arch is None and any(w == "gtx" and 1600 <= (_model_number(n) or 0) < 1700
+                            for w, n in zip(words, words[1:])):
+        arch = "turing"
+    return (arch, "tentative") if arch else ("unknown", "unknown")
 
 
 def _intel_arch(device, name):
@@ -437,7 +466,7 @@ def _intel_arch(device, name):
         if model == "graphics":
             return "xeLpg", "tentative"
         return "unknown", "unknown"
-    if "iris xe" in n or "uhd graphics" in n or "xe graphics" in n:
+    if "iris xe" in n or "xe graphics" in n:
         return "xeLp", "tentative"
     return "unknown", "unknown"
 
@@ -450,11 +479,19 @@ def _runtime(reason):
     return {"needsRuntimeCheck": reason}
 
 
+def _nvidia_without_rtx(name):
+    words = _gpu_words(name)
+    if any(w.startswith("rtx") for w in words):
+        return False
+    return any(w.startswith("gtx") or re.fullmatch(r"mx\d+", w) or w == "quadro" for w in words)
+
+
 def gpu_capabilities(vendor, arch, name):
     known = vendor != "unknown"
     why = "GPU not recognised; FSR normally runs on any Direct3D 12 GPU"
     fsr = "supported" if known else _runtime(why)
     nvidia = vendor == "nvidia"
+    no_rtx = _nvidia_without_rtx(name)
     if not nvidia:
         fg = _unsupported("Requires an NVIDIA GeForce RTX 40-series or newer GPU")
         mfg = _unsupported("Requires an NVIDIA GeForce RTX 50-series GPU")
@@ -462,13 +499,13 @@ def gpu_capabilities(vendor, arch, name):
     else:
         fg = (_runtime("Hardware-eligible; confirmed at runtime by Streamline") if arch in ("ada", "blackwell")
               else _unsupported("DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU")
-              if arch in ("turing", "ampere") else _runtime(GPU_NV_UNKNOWN))
+              if arch in ("turing", "ampere") or no_rtx else _runtime(GPU_NV_UNKNOWN))
         mfg = (_runtime("Hardware-eligible (RTX 50); confirmed at runtime by Streamline") if arch == "blackwell"
                else _unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
-               if arch in ("turing", "ampere", "ada") else _runtime(GPU_NV_UNKNOWN))
+               if arch in ("turing", "ampere", "ada") or no_rtx else _runtime(GPU_NV_UNKNOWN))
         nr = (_runtime("RTX 50 plus a signed nvngx_dlssnr.dll required; off by default") if arch == "blackwell"
               else _unsupported("Neural Rendering requires a GeForce RTX 50-series GPU")
-              if arch in ("turing", "ampere", "ada") else _runtime(GPU_NV_UNKNOWN))
+              if arch in ("turing", "ampere", "ada") or no_rtx else _runtime(GPU_NV_UNKNOWN))
     upper = name.upper()
     if vendor == "amd":
         rt = "supported" if arch in ("rdna2", "rdna3", "rdna4") else _runtime(GPU_RT_CHECK)
