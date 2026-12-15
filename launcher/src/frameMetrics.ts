@@ -11,6 +11,12 @@ export function updateFrameMetrics(stats: LiveTelemetry, text: string): boolean 
     stats.fps = frames * 1e6 / us
     stats.frameMs = us / (frames * 1000)
     stats.hasIntervalTotal = true
+    // The same line carries the percentiles of the interval distribution.
+    const tail = text.match(/\b95th percentile (\d+(?:\.\d+)?), 99th (\d+(?:\.\d+)?)\b/)
+    const p95 = tail ? Number(tail[1]) : NaN
+    const p99 = tail ? Number(tail[2]) : NaN
+    stats.p95Ms = Number.isFinite(p95) && p95 > 0 ? p95 : null
+    stats.p99Ms = Number.isFinite(p99) && p99 > 0 ? p99 : null
     return true
   }
 

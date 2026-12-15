@@ -180,6 +180,9 @@ export interface LiveTelemetry {
   fps: number | null
   frameMs: number | null
   hasIntervalTotal?: boolean
+  /** 95th / 99th percentile of the times between the game's own presents, ms. */
+  p95Ms?: number | null
+  p99Ms?: number | null
 }
 
 export interface Bindings {
