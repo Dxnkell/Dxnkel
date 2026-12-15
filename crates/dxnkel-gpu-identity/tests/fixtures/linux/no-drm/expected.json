@@ -1,0 +1,6 @@
+{
+  "description": "No /sys/class/drm at all (and no Vulkan)",
+  "status": "detectionUnavailable",
+  "skipped": 0,
+  "gpus": []
+}

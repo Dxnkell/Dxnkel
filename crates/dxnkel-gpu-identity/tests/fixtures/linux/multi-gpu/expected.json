@@ -1,0 +1,39 @@
+{
+  "description": "Meteor Lake iGPU + NVIDIA RTX 4070 laptop",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 32902,
+      "deviceId": 32085,
+      "name": "Intel Meteor Lake-P [Intel Arc Graphics]",
+      "architecture": "xeLpg",
+      "confidence": "confirmed",
+      "pciBusId": "0000:00:02.0",
+      "driver": "i915",
+      "driverVersion": null,
+      "dedicatedVramBytes": null,
+      "sharedSystemMemoryBytes": null,
+      "usedBytes": null,
+      "memorySource": "unavailable",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    },
+    {
+      "vendorId": 4318,
+      "deviceId": 10118,
+      "name": "NVIDIA AD104 [GeForce RTX 4070]",
+      "architecture": "ada",
+      "confidence": "tentative",
+      "pciBusId": "0000:01:00.0",
+      "driver": "nvidia",
+      "driverVersion": "550.54.14",
+      "dedicatedVramBytes": null,
+      "sharedSystemMemoryBytes": null,
+      "usedBytes": null,
+      "memorySource": "unavailable",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

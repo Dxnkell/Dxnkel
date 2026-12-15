@@ -1,0 +1,23 @@
+{
+  "description": "AMD RX 9070 XT: id absent from this pci.ids version, RDNA 4 from the verified id",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 4098,
+      "deviceId": 30032,
+      "name": "PCI 1002:7550",
+      "architecture": "rdna4",
+      "confidence": "confirmed",
+      "pciBusId": "0000:03:00.0",
+      "driver": "amdgpu",
+      "driverVersion": null,
+      "dedicatedVramBytes": 17095983104,
+      "sharedSystemMemoryBytes": null,
+      "usedBytes": null,
+      "memorySource": "sysfs",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

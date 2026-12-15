@@ -1,0 +1,23 @@
+{
+  "description": "AMD card with no driver bound",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 4098,
+      "deviceId": 29631,
+      "name": "AMD Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]",
+      "architecture": "rdna2",
+      "confidence": "confirmed",
+      "pciBusId": "0000:03:00.0",
+      "driver": null,
+      "driverVersion": null,
+      "dedicatedVramBytes": null,
+      "sharedSystemMemoryBytes": null,
+      "usedBytes": null,
+      "memorySource": "unavailable",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

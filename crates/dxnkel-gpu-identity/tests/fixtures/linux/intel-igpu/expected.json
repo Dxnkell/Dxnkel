@@ -1,0 +1,23 @@
+{
+  "description": "Intel UHD 770 (Alder Lake-S) integrated, on xe",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 32902,
+      "deviceId": 18048,
+      "name": "Intel AlderLake-S GT1",
+      "architecture": "xeLp",
+      "confidence": "confirmed",
+      "pciBusId": "0000:00:02.0",
+      "driver": "xe",
+      "driverVersion": null,
+      "dedicatedVramBytes": null,
+      "sharedSystemMemoryBytes": null,
+      "usedBytes": null,
+      "memorySource": "unavailable",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

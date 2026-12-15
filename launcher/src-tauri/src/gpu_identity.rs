@@ -7,100 +7,19 @@
 //! On Windows it enumerates the real adapters and returns only the real GPUs,
 //! each with its model, PCI ids, architecture, dedicated VRAM, shared system
 //! memory (kept apart), driver version, Direct3D 12 feature level and ray
-//! tracing runtime tier. On platforms without a detection backend yet (Linux),
-//! it returns `DetectionUnavailable` rather than any fabricated GPU data.
+//! tracing runtime tier. Since Phase 4.5, Linux reports real sysfs DRM data;
+//! a platform with no detection source returns `DetectionUnavailable` rather
+//! than any fabricated GPU data.
 
-use dxnkel_gpu_identity::detect::GpuDeviceInfo;
-use serde::Serialize;
+// The report type and its four states live in the identity crate, shared with
+// the `dxnkel-gpu-probe` CLI, so the launcher and the tool cannot drift apart.
+pub use dxnkel_gpu_identity::report::{GpuIdentityReport, GpuIdentityStatus};
 
-/// The outcome of a GPU identity detection attempt. Four distinct states so an
-/// error or an empty result is never dressed up as a successful one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum GpuIdentityStatus {
-    /// Detection ran and found at least one real GPU; `gpus` is non-empty.
-    Available,
-    /// Detection ran but found no real GPU (for example only a software
-    /// adapter); `gpus` is empty.
-    NoHardwareFound,
-    /// Detection failed; `reason` carries the error.
-    DetectionError,
-    /// No detection backend on this platform yet (Linux); `reason` says so.
-    DetectionUnavailable,
-}
-
-/// The `gpu_identity` command's reply. `gpus` carries the per-adapter facts
-/// from the identity engine serialized as JSON; `reason` is set only for the
-/// error and unavailable states.
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct GpuIdentityReport {
-    pub status: GpuIdentityStatus,
-    pub gpus: Vec<GpuDeviceInfo>,
-    pub reason: Option<String>,
-}
-
-impl GpuIdentityReport {
-    // Produced only by the Windows detection path (and the tests); on a target
-    // without a backend the sole outcome is `unavailable`.
-    #[cfg_attr(not(windows), allow(dead_code))]
-    fn available(gpus: Vec<GpuDeviceInfo>) -> Self {
-        Self {
-            status: GpuIdentityStatus::Available,
-            gpus,
-            reason: None,
-        }
-    }
-
-    #[cfg_attr(not(windows), allow(dead_code))]
-    fn no_hardware() -> Self {
-        Self {
-            status: GpuIdentityStatus::NoHardwareFound,
-            gpus: Vec::new(),
-            reason: None,
-        }
-    }
-
-    #[cfg_attr(not(windows), allow(dead_code))]
-    fn error(reason: impl Into<String>) -> Self {
-        Self {
-            status: GpuIdentityStatus::DetectionError,
-            gpus: Vec::new(),
-            reason: Some(reason.into()),
-        }
-    }
-
-    #[cfg_attr(windows, allow(dead_code))]
-    fn unavailable(reason: impl Into<String>) -> Self {
-        Self {
-            status: GpuIdentityStatus::DetectionUnavailable,
-            gpus: Vec::new(),
-            reason: Some(reason.into()),
-        }
-    }
-}
-
-/// Produce the report for the current platform. Windows enumerates real
-/// adapters; everywhere else reports detection as unavailable.
-#[cfg(windows)]
+/// Produce the report for the current platform: DXGI on Windows, sysfs DRM
+/// (plus Vulkan when built in) on Linux, `detectionUnavailable` elsewhere.
 #[must_use]
 pub fn report() -> GpuIdentityReport {
-    match dxnkel_gpu_identity::detect::dxgi::detect_real_gpus() {
-        Ok(gpus) if gpus.is_empty() => GpuIdentityReport::no_hardware(),
-        Ok(gpus) => GpuIdentityReport::available(gpus),
-        Err(error) => {
-            GpuIdentityReport::error(format!("DXGI adapter enumeration failed: {error}"))
-        }
-    }
-}
-
-/// Non-Windows: detection is not implemented yet, so no GPU data is produced.
-#[cfg(not(windows))]
-#[must_use]
-pub fn report() -> GpuIdentityReport {
-    GpuIdentityReport::unavailable(
-        "GPU identity detection is not implemented on this platform yet",
-    )
+    dxnkel_gpu_identity::report::detect_report()
 }
 
 #[cfg(test)]
@@ -210,12 +129,32 @@ mod tests {
         assert_eq!(json["reason"], "not implemented here");
     }
 
-    #[cfg(not(windows))]
     #[test]
-    fn non_windows_report_is_unavailable() {
+    fn empty_detection_is_no_hardware_not_available() {
+        let report = GpuIdentityReport::available(Vec::new());
+        assert_eq!(report.status, GpuIdentityStatus::NoHardwareFound);
+        let json = serde_json::to_value(&report).unwrap();
+        assert_eq!(json["status"], "noHardwareFound");
+    }
+
+    #[test]
+    fn errors_are_not_reported_as_success() {
+        let report = GpuIdentityReport::error("DXGI adapter enumeration failed: test");
+        let json = serde_json::to_value(&report).unwrap();
+        assert_eq!(json["status"], "detectionError");
+        assert!(json["gpus"].as_array().unwrap().is_empty());
+        assert!(json["reason"].as_str().unwrap().contains("failed"));
+    }
+
+    #[test]
+    fn report_on_this_platform_never_panics_and_has_a_known_state() {
+        // Whatever this machine has (a CI runner may have no GPU), the
+        // command returns one of the four states and only real GPUs.
         let report = report();
-        assert_eq!(report.status, GpuIdentityStatus::DetectionUnavailable);
-        assert!(report.gpus.is_empty());
-        assert!(report.reason.is_some());
+        assert!(report.gpus.iter().all(|g| g.is_real_gpu()));
+        assert_eq!(
+            report.status == GpuIdentityStatus::Available,
+            !report.gpus.is_empty()
+        );
     }
 }

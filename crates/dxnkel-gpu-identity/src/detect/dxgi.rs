@@ -15,20 +15,24 @@
 
 #![allow(unsafe_code)]
 
-use super::{GpuDeviceInfo, RawAdapter, classify_adapter, real_gpus};
+use super::{
+    AdapterExtras, DetectionSource, GpuDeviceInfo, GpuKind, GpuMemory, MemorySource, RawAdapter,
+    classify_adapter_with, real_gpus,
+};
 
 use windows::Win32::Graphics::Direct3D::{
     D3D_FEATURE_LEVEL, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_12_0,
     D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_2,
 };
 use windows::Win32::Graphics::Direct3D12::{
-    D3D12_FEATURE_D3D12_OPTIONS5, D3D12_FEATURE_DATA_D3D12_OPTIONS5,
-    D3D12_FEATURE_DATA_FEATURE_LEVELS, D3D12_FEATURE_FEATURE_LEVELS, D3D12CreateDevice,
-    ID3D12Device,
+    D3D12_FEATURE_ARCHITECTURE, D3D12_FEATURE_D3D12_OPTIONS5, D3D12_FEATURE_DATA_ARCHITECTURE,
+    D3D12_FEATURE_DATA_D3D12_OPTIONS5, D3D12_FEATURE_DATA_FEATURE_LEVELS,
+    D3D12_FEATURE_FEATURE_LEVELS, D3D12CreateDevice, ID3D12Device,
 };
 use windows::Win32::Graphics::Dxgi::{
     CreateDXGIFactory2, DXGI_ADAPTER_DESC1, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_CREATE_FACTORY_FLAGS,
-    IDXGIAdapter1, IDXGIDevice, IDXGIFactory4,
+    DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter1, IDXGIAdapter3,
+    IDXGIDevice, IDXGIFactory4,
 };
 use windows::core::Interface;
 
@@ -71,7 +75,8 @@ pub fn detect_adapters() -> windows::core::Result<Vec<GpuDeviceInfo>> {
             Err(_) => continue,
         };
 
-        out.push(classify_adapter(&raw_from_desc(&adapter, &desc)));
+        let (raw, extras) = raw_from_desc(&adapter, &desc);
+        out.push(classify_adapter_with(&raw, extras));
     }
 
     Ok(out)
@@ -82,10 +87,14 @@ pub fn detect_real_gpus() -> windows::core::Result<Vec<GpuDeviceInfo>> {
     Ok(real_gpus(detect_adapters()?))
 }
 
-/// Build a [`RawAdapter`] from a live adapter and its descriptor, reading the
-/// driver version, feature level and ray tracing tier best-effort (missing
-/// facts become `None`). Dedicated and shared memory are copied separately.
-fn raw_from_desc(adapter: &IDXGIAdapter1, desc: &DXGI_ADAPTER_DESC1) -> RawAdapter {
+/// Build a [`RawAdapter`] and its platform extras from a live adapter and its
+/// descriptor, reading the driver version, feature level, ray tracing tier,
+/// UMA flag and memory budget best-effort (missing facts become `None`).
+/// Dedicated and shared memory are copied separately.
+fn raw_from_desc(
+    adapter: &IDXGIAdapter1,
+    desc: &DXGI_ADAPTER_DESC1,
+) -> (RawAdapter, AdapterExtras) {
     let is_software = desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0;
 
     // SAFETY: CheckInterfaceSupport queries the user-mode driver version of a
@@ -95,41 +104,109 @@ fn raw_from_desc(adapter: &IDXGIAdapter1, desc: &DXGI_ADAPTER_DESC1) -> RawAdapt
         .ok()
         .map(|v| v as u64);
 
-    let (dx12_feature_level_raw, raytracing_tier_raw) = probe_device(adapter);
+    let probe = probe_device(adapter);
+    let gpu_kind = match probe.uma {
+        _ if is_software => GpuKind::Cpu,
+        Some(true) => GpuKind::Integrated,
+        Some(false) => GpuKind::Discrete,
+        None => GpuKind::Unknown,
+    };
+    // On a UMA (integrated) adapter the "local" segment is system memory, so
+    // its budget is not a VRAM budget: report budget and usage only for a
+    // non-UMA GPU.
+    let local = (probe.uma == Some(false))
+        .then(|| local_memory_info(adapter))
+        .flatten();
 
-    RawAdapter {
+    let dedicated = desc.DedicatedVideoMemory as u64;
+    let shared = desc.SharedSystemMemory as u64;
+    let raw = RawAdapter {
         vendor_id: desc.VendorId as u16,
         device_id: desc.DeviceId as u16,
         name: name_from_desc(&desc.Description),
-        dedicated_video_memory: desc.DedicatedVideoMemory as u64,
-        shared_system_memory: desc.SharedSystemMemory as u64,
+        dedicated_video_memory: dedicated,
+        shared_system_memory: shared,
         is_software,
         driver_version_raw,
-        dx12_feature_level_raw,
-        raytracing_tier_raw,
-    }
+        dx12_feature_level_raw: probe.feature_level,
+        raytracing_tier_raw: probe.raytracing_tier,
+    };
+    let extras = AdapterExtras {
+        gpu_kind,
+        memory: GpuMemory {
+            dedicated_vram_bytes: Some(dedicated),
+            shared_system_memory_bytes: Some(shared),
+            budget_bytes: local.map(|m| m.Budget),
+            used_bytes: local.map(|m| m.CurrentUsage),
+            source: MemorySource::Dxgi,
+        },
+        source: DetectionSource::Dxgi,
+        ..AdapterExtras::default()
+    };
+    (raw, extras)
+}
+
+/// `IDXGIAdapter3::QueryVideoMemoryInfo` for the local segment group: the OS
+/// budget and this process's current usage. `None` before Windows 10 or on
+/// failure.
+fn local_memory_info(adapter: &IDXGIAdapter1) -> Option<DXGI_QUERY_VIDEO_MEMORY_INFO> {
+    let adapter3: IDXGIAdapter3 = adapter.cast().ok()?;
+    let mut info = DXGI_QUERY_VIDEO_MEMORY_INFO::default();
+    // SAFETY: `adapter3` is a valid interface obtained by QueryInterface;
+    // node 0 always exists, and `info` is a correctly sized, stack-owned
+    // struct the call only writes. Errors map to None.
+    unsafe { adapter3.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &mut info) }.ok()?;
+    Some(info)
+}
+
+/// What a throwaway Direct3D 12 device reported.
+#[derive(Default)]
+struct Probe {
+    feature_level: Option<u32>,
+    raytracing_tier: Option<u32>,
+    uma: Option<bool>,
 }
 
 /// Create a single throwaway Direct3D 12 device on the adapter to read its
-/// highest feature level and ray tracing tier through `CheckFeatureSupport`.
-/// Returns `(None, None)` when no device can be created (for example a
-/// feature-level-11 or software adapter). No GPU resources are allocated and
-/// the device is dropped on return.
-fn probe_device(adapter: &IDXGIAdapter1) -> (Option<u32>, Option<u32>) {
+/// highest feature level, ray tracing tier and UMA flag through
+/// `CheckFeatureSupport`. Everything is `None` when no device can be created
+/// (for example a feature-level-11 or software adapter). No GPU resources are
+/// allocated and the device is dropped on return.
+fn probe_device(adapter: &IDXGIAdapter1) -> Probe {
     let mut device: Option<ID3D12Device> = None;
     // SAFETY: D3D12CreateDevice is passed a valid adapter, a valid minimum
     // feature level and an out-pointer to a None Option it fills with an owned
     // device. On failure `device` stays None and we return early.
     if unsafe { D3D12CreateDevice(adapter, D3D_FEATURE_LEVEL_11_0, &mut device) }.is_err() {
-        return (None, None);
+        return Probe::default();
     }
     let Some(device) = device else {
-        return (None, None);
+        return Probe::default();
     };
+    Probe {
+        feature_level: highest_feature_level(&device),
+        raytracing_tier: raytracing_tier(&device),
+        uma: uma(&device),
+    }
+}
 
-    let feature_level = highest_feature_level(&device);
-    let raytracing_tier = raytracing_tier(&device);
-    (feature_level, raytracing_tier)
+/// Query whether node 0 is a UMA (integrated) adapter.
+fn uma(device: &ID3D12Device) -> Option<bool> {
+    let mut data = D3D12_FEATURE_DATA_ARCHITECTURE {
+        NodeIndex: 0,
+        ..Default::default()
+    };
+    // SAFETY: CheckFeatureSupport reads D3D12_FEATURE_ARCHITECTURE for node 0
+    // into `data`; pointer and byte size match the struct exactly.
+    let ok = unsafe {
+        device.CheckFeatureSupport(
+            D3D12_FEATURE_ARCHITECTURE,
+            std::ptr::from_mut(&mut data).cast(),
+            size_of::<D3D12_FEATURE_DATA_ARCHITECTURE>() as u32,
+        )
+    }
+    .is_ok();
+    ok.then_some(data.UMA.as_bool())
 }
 
 /// Query the device for the highest supported feature level.

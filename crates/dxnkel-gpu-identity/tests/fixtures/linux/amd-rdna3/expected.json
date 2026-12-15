@@ -1,0 +1,23 @@
+{
+  "description": "AMD Radeon RX 7900 XTX: RDNA 3 from the pci.ids name (no verified id range)",
+  "status": "available",
+  "skipped": 0,
+  "gpus": [
+    {
+      "vendorId": 4098,
+      "deviceId": 29772,
+      "name": "AMD Navi 31 [Radeon RX 7900 XT/7900 XTX/7900M]",
+      "architecture": "rdna3",
+      "confidence": "tentative",
+      "pciBusId": "0000:0c:00.0",
+      "driver": "amdgpu",
+      "driverVersion": null,
+      "dedicatedVramBytes": 25753026560,
+      "sharedSystemMemoryBytes": 33554432000,
+      "usedBytes": null,
+      "memorySource": "sysfs",
+      "gpuKind": "unknown",
+      "detectionStatus": "detectedWithGaps"
+    }
+  ]
+}

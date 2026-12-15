@@ -1,0 +1,6 @@
+{
+  "description": "simpledrm framebuffer (no PCI identity) and a virtio GPU: no real GPU",
+  "status": "noHardwareFound",
+  "skipped": 1,
+  "gpus": []
+}
