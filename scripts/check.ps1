@@ -44,8 +44,12 @@ try {
             '-p', 'larp-gpu', '-p', 'larp-shader', '-p', 'larp-hle', '-p', 'larp-game', '-p', 'larp-ultrawide'
         )
         Invoke-Check $cargo @('test', '--locked', '-p', 'larp')
-        # GPU identity crate: pure model, Windows DXGI detection and serde.
-        Invoke-Check $cargo @('test', '--locked', '-p', 'dxnkel-gpu-identity', '--features', 'serde')
+        # GPU identity crate: the dependency-free pure model, then every
+        # feature (serde, Vulkan, the probe CLI) with DXGI detection and the
+        # Linux fixture tests. The probe run shows what this machine reports.
+        Invoke-Check $cargo @('test', '--locked', '-p', 'dxnkel-gpu-identity')
+        Invoke-Check $cargo @('test', '--locked', '-p', 'dxnkel-gpu-identity', '--features', 'cli')
+        Invoke-Check $cargo @('run', '--locked', '-p', 'dxnkel-gpu-identity', '--features', 'cli', '--bin', 'dxnkel-gpu-probe', '--', '--all')
     }
 
     if ($Scope -ne 'Runtime') {
