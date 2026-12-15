@@ -4881,7 +4881,8 @@ function wireEvents(): void {
  * space. Design size 1040x700 = 100 %. A fixed scale can be picked in Appearance.
  * ============================================================================ */
 
-const UI_SCALE_KEY = 'vodka.uiScale'
+const UI_SCALE_KEY = 'dxnkel.uiScale'
+const UI_SCALE_KEY_LEGACY = 'vodka.uiScale'
 const UI_SCALE_CHOICES: [string, string][] = [
   ['auto', 'Auto'],
   ['0.9', '90%'],
@@ -4893,7 +4894,16 @@ let appliedZoom = 0
 
 function readUiScale(): string {
   try {
-    const value = localStorage.getItem(UI_SCALE_KEY)
+    let value = localStorage.getItem(UI_SCALE_KEY)
+    if (value === null) {
+      // One-time migration from the pre-rebrand storage key.
+      const legacy = localStorage.getItem(UI_SCALE_KEY_LEGACY)
+      if (legacy !== null) {
+        value = legacy
+        localStorage.setItem(UI_SCALE_KEY, legacy)
+        localStorage.removeItem(UI_SCALE_KEY_LEGACY)
+      }
+    }
     return value && UI_SCALE_CHOICES.some(([v]) => v === value) ? value : 'auto'
   } catch {
     return 'auto'
@@ -4966,9 +4976,11 @@ function mountShell(): void {
 
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
-          <div class="wordmark" data-tauri-drag-region aria-label="DXNKEL · VODKA ${tx('by skuza')}">
-            <span class="wordmark-name" data-tauri-drag-region>DXNKEL</span>
-            <span class="wordmark-by" data-tauri-drag-region>VODKA ${tx('by skuza')}</span>
+          <div class="wordmark" data-tauri-drag-region aria-label="DXNKEL">
+            <div class="wordmark-lockup" data-tauri-drag-region>
+              <span class="wordmark-mark" data-tauri-drag-region aria-hidden="true"><svg viewBox="0 0 64 64" fill="currentColor"><path fill-rule="evenodd" d="M15 8 L34 8 C51 8 59 19 59 32 C59 45 51 56 34 56 L15 56 Z M26 19 L34 19 C44 19 48 25 48 32 C48 39 44 45 34 45 L26 45 Z"/><path d="M29 23 L34 23 L42 32 L34 41 L29 41 L37 32 Z"/></svg></span>
+              <span class="wordmark-name" data-tauri-drag-region>DXNKEL</span>
+            </div>
           </div>
           <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
             ${TABS.map(
@@ -4986,16 +4998,6 @@ function mountShell(): void {
             ).join('')}
           </nav>
           <div class="rail-footer">
-            <div class="rail-links">
-              <button type="button" class="rail-link fluxer" data-action="open-link" data-link="fluxer" title="${tx('Join the VODKA server on Fluxer')}">
-                <span class="rail-link-icon">${icons.chat}</span>
-                <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('VODKA community')}</small></span>
-              </button>
-              <button type="button" class="rail-link kofi" data-action="open-link" data-link="kofi" title="${tx('Support VODKA on Ko-fi')}">
-                <span class="rail-link-icon">${icons.kofi}</span>
-                <span class="rail-link-text"><strong>${tx('Support VODKA')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
-              </button>
-            </div>
             <button type="button" class="rail-update-btn" id="rail-update-btn" data-action="check-update" title="${tx('Check for updates (GitHub)')}">
               <span class="rail-update-ver">v0.2.0</span>
               <span class="rail-update-label">${tx('Check updates')}</span>

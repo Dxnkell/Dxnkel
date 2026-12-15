@@ -1,4 +1,4 @@
-// Full Korean (ko) launcher translations for VODKA.
+// Full Korean (ko) launcher translations for DXNKEL.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
   "Dashboard": "대시보드",
@@ -122,7 +122,7 @@ export default {
   "Appearance": "꾸미기",
   "Appearance & Language": "화면 및 언어",
   "Appearance & Theme": "화면 및 테마",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "<code>vodka nvprofile</code>로 NVIDIA 드라이버 셰이더 힙 설정을 적용합니다 (관리자 권한 요청 가능).",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "<code>dxnkel nvprofile</code>로 NVIDIA 드라이버 셰이더 힙 설정을 적용합니다 (관리자 권한 요청 가능).",
   "Applies to the DXNKEL launcher and all in-game overlays (F9 performance HUD, F10 menu, pipeline progress). Default: Ember.": "DXNKEL 런처와 모든 인게임 오버레이(F9 성능 HUD, F10 메뉴, 파이프라인 진행률)에 동시에 적용됩니다. 기본값: Ember.",
   "Apply": "적용",
   "Apply Best RTX Setup": "RTX 권장 구성 적용",
@@ -179,7 +179,6 @@ export default {
   "Built-in MFG-Unlocker": "내장 MFG-Unlocker",
   "Button Prompts": "버튼 프롬프트",
   "Button prompts saved": "버튼 프롬프트 저장됨",
-  "Buy me a Ko-fi": "Ko-fi로 응원하기",
   "CPU threads used for rendering. Choose 5 to 8.": "렌더링에 사용할 CPU 스레드 수를 5~8개로 설정하세요.",
   "Cache": "캐시",
   "Cache directory: {0}": "캐시 폴더: {0}",
@@ -561,8 +560,6 @@ export default {
   "Interface size": "인터페이스 크기",
   "Invalid path": "잘못된 경로",
   "Invert Y-Axis": "Y축 반전",
-  "Join Fluxer": "Fluxer 참여",
-  "Join the VODKA server on Fluxer": "Fluxer의 DXNKEL 커뮤니티 서버 참여",
   "Jump / Climb / Boat Jump": "점프 / 오르기 / 보트 점프",
   "Jump to latest": "최신 로그로 이동",
   "Jump, climb, boat jump, or Cinematic Auto Drive.": "점프, 장애물 넘기, 보트 점프 또는 시네마틱 자동 주행.",
@@ -1065,8 +1062,6 @@ export default {
   "Subtle Text": "흐린 텍스트",
   "Sun screen-space shadows": "화면 공간 태양광 그림자",
   "Sun shadow quality": "태양광 그림자 품질",
-  "Support VODKA": "DXNKEL 후원",
-  "Support VODKA on Ko-fi": "Ko-fi에서 DXNKEL 후원하기",
   "Surface": "표면",
   "Surface Hover": "표면 호버",
   "Swap Camera Shoulder": "카메라 어깨 전환",
@@ -1208,7 +1203,6 @@ export default {
   "Uses DLSS to reduce noise in reflections and lighting.": "DLSS로 반사와 조명의 노이즈를 줄입니다.",
   "Uses DXGI tearing presents for lowest latency and G-SYNC/FreeSync. Turn Off if you see a horizontal tear line on non-VRR or hybrid laptop displays.": "최저 입력 지연과 G-SYNC/FreeSync를 위해 DXGI 티어링 출력을 사용합니다. 비-VRR 모니터나 하이브리드 노트북 화면에서 가로 화면 찢어짐이 보이면 끄세요.",
   "DXNKEL Core (dxnkel.exe)": "DXNKEL 코어 (dxnkel.exe)",
-  "VODKA community": "DXNKEL 커뮤니티",
   "DXNKEL update": "DXNKEL 업데이트",
   "DXNKEL v{0} is available": "DXNKEL v{0} 업데이트 가능",
   "DXNKEL v{0} is available — click to install": "DXNKEL v{0} 사용 가능 — 클릭하여 설치",
@@ -1282,7 +1276,6 @@ export default {
   "Zinc": "징크 (Zinc)",
   "asks for admin": "관리자 권한 필요",
   "borderless": "테두리 없음",
-  "by skuza": "제작자 skuza",
   "check {0} in PC Setup": "PC 설정에서 {0} 확인",
   "close browsers and overlays (Discord, GeForce Experience, RivaTuner)": "브라우저 및 오버레이(Discord, GeForce Experience, RivaTuner) 종료",
   "full": "최고",
