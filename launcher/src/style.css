@@ -2847,3 +2847,153 @@ html[dir="rtl"] .link-btn[data-jump-settings="graphics"] > svg {
 .kb-sens-control .input.num {
   width: 108px;
 }
+
+/* GPU panel (Phase 4.6) */
+.gpu-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.gpu-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gpu-hint {
+  color: var(--fg-muted);
+  font-size: 0.86em;
+}
+
+.gpu-status {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.gpu-status.warn {
+  border-color: var(--warn);
+}
+
+.gpu-cards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Two cards side by side once there is room; one column on narrow windows. */
+@media (min-width: 1100px) {
+  .gpu-cards.multi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.gpu-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.gpu-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gpu-name {
+  font-size: 1.05em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gpu-vendor {
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.gpu-facts {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.gpu-fact {
+  display: contents;
+}
+
+.gpu-fact dt {
+  color: var(--fg-muted);
+}
+
+.gpu-fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gpu-gaps {
+  color: var(--warn);
+  font-size: 0.86em;
+}
+
+.gpu-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.gpu-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.gpu-badge {
+  justify-self: end;
+  font-size: 0.82em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--fg-muted);
+}
+
+.gpu-badge[data-state='supported'] {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.gpu-badge[data-state='unsupported'] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.gpu-badge[data-state='runtime'] {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.gpu-reason {
+  grid-column: 1 / -1;
+  color: var(--fg-subtle);
+  font-size: 0.84em;
+}
+
+.gpu-perf {
+  display: grid;
+  gap: 8px;
+}

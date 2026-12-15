@@ -1,0 +1,106 @@
+{
+  "status": "available",
+  "gpus": [
+    {
+      "identity": {
+        "pciVendorId": 32902,
+        "pciDeviceId": 32085,
+        "modelName": "Intel Meteor Lake-P [Intel Arc Graphics]",
+        "class": {
+          "vendor": "intel",
+          "architecture": "xeLpg",
+          "confidence": "confirmed"
+        },
+        "capabilities": {
+          "fsrUpscaling": "supported",
+          "fsrFrameGeneration": "supported",
+          "dlssFrameGeneration": {
+            "unsupported": "Requires an NVIDIA GeForce RTX 40-series or newer GPU"
+          },
+          "dlssMultiFrameGeneration": {
+            "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+          },
+          "dlssNeuralRendering": {
+            "unsupported": "Requires an NVIDIA GeForce RTX 50-series GPU"
+          },
+          "xessUpscaling": "supported",
+          "xessFrameGeneration": {
+            "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+          },
+          "rayTracing": "supported"
+        }
+      },
+      "vramBytes": 0,
+      "sharedMemoryBytes": 0,
+      "driverVersion": null,
+      "dx12FeatureLevel": "unknown",
+      "rayTracingRuntime": "unknown",
+      "detectionStatus": "detectedWithGaps",
+      "pciBusId": "0000:00:02.0",
+      "driverName": "i915",
+      "gpuKind": "unknown",
+      "memory": {
+        "dedicatedVramBytes": null,
+        "sharedSystemMemoryBytes": null,
+        "budgetBytes": null,
+        "usedBytes": null,
+        "source": "unavailable"
+      },
+      "vulkan": null,
+      "source": "linuxSysfs"
+    },
+    {
+      "identity": {
+        "pciVendorId": 4318,
+        "pciDeviceId": 10118,
+        "modelName": "NVIDIA AD104 [GeForce RTX 4070]",
+        "class": {
+          "vendor": "nvidia",
+          "architecture": "ada",
+          "confidence": "tentative"
+        },
+        "capabilities": {
+          "fsrUpscaling": "supported",
+          "fsrFrameGeneration": "supported",
+          "dlssFrameGeneration": {
+            "needsRuntimeCheck": "Hardware-eligible; confirmed at runtime by Streamline"
+          },
+          "dlssMultiFrameGeneration": {
+            "unsupported": "Multi Frame Generation requires a GeForce RTX 50-series GPU"
+          },
+          "dlssNeuralRendering": {
+            "unsupported": "Neural Rendering requires a GeForce RTX 50-series GPU"
+          },
+          "xessUpscaling": "supported",
+          "xessFrameGeneration": {
+            "needsRuntimeCheck": "Requires libxess_fg.dll and libxell.dll; up to 4x on Intel Arc, 2x otherwise"
+          },
+          "rayTracing": "supported"
+        }
+      },
+      "vramBytes": 0,
+      "sharedMemoryBytes": 0,
+      "driverVersion": "550.54.14",
+      "dx12FeatureLevel": "unknown",
+      "rayTracingRuntime": "unknown",
+      "detectionStatus": "detectedWithGaps",
+      "pciBusId": "0000:01:00.0",
+      "driverName": "nvidia",
+      "gpuKind": "unknown",
+      "memory": {
+        "dedicatedVramBytes": null,
+        "sharedSystemMemoryBytes": null,
+        "budgetBytes": null,
+        "usedBytes": null,
+        "source": "unavailable"
+      },
+      "vulkan": null,
+      "source": "linuxSysfs"
+    }
+  ],
+  "reason": null,
+  "platform": "linux",
+  "notes": [
+    "Vulkan unavailable: --root given"
+  ]
+}
