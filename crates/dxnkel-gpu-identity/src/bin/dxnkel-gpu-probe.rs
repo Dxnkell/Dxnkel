@@ -35,7 +35,10 @@ fn main() -> ExitCode {
 
     let report = match (root, all) {
         (None, false) => report::detect_report(),
-        (root, all) => linux_report(root, all),
+        // --all: this platform's own detector, software adapters included.
+        (None, true) => all_adapters(),
+        // --root: the Linux reader against a fixture tree, on any host.
+        (Some(dir), all) => linux_report(Some(dir), all),
     };
     match serde_json::to_string_pretty(&report) {
         Ok(json) => {
@@ -49,8 +52,28 @@ fn main() -> ExitCode {
     }
 }
 
-/// `--root` / `--all`: run the Linux detector explicitly (any host OS), so
-/// fixture trees and software adapters can be inspected.
+/// Every adapter this platform's detector sees, software adapters included.
+fn all_adapters() -> GpuIdentityReport {
+    #[cfg(windows)]
+    {
+        use dxnkel_gpu_identity::detect::{dxgi, real_gpus};
+        match dxgi::detect_adapters() {
+            Ok(adapters) => {
+                let mut r = GpuIdentityReport::available(real_gpus(adapters.clone()));
+                r.gpus = adapters;
+                r.notes.push("--all: software adapters included".to_owned());
+                r
+            }
+            Err(e) => GpuIdentityReport::error(format!("DXGI adapter enumeration failed: {e}")),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        linux_report(None, true)
+    }
+}
+
+/// The Linux detector against `root` (a fixture tree) or `/`.
 fn linux_report(root: Option<PathBuf>, all: bool) -> GpuIdentityReport {
     use dxnkel_gpu_identity::detect::{linux, vulkan_probe};
     let det = match root {
