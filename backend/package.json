@@ -1,0 +1,17 @@
+{
+  "name": "dxnkel-access-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DXNKEL free-access service: Discord OAuth2 login and official-server membership verification. All features are free for verified members; there is no paid tier.",
+  "license": "GPL-3.0-or-later",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^22.10.0"
+  }
+}
