@@ -1,6 +1,7 @@
 import { dlssFrameGenerationLimit, runtimePlan, vendor } from './runtimePlan'
 import { updateFrameMetrics } from './frameMetrics'
 import { renderGpuPanel, renderPerformance, type GpuPanelState } from './gpuPanel'
+import { parseRuntimeAdapter, type RuntimeAdapter } from './runtimeAdapter'
 import { renderMods, type ModChange, type ModList } from './mods'
 import { ShaderStats } from './shaderStats'
 import './mods.css'
@@ -145,6 +146,8 @@ let tab: Tab = 'Play'
 let hardware: Hardware | undefined
 let hardwarePending = true
 let gpuPanel: GpuPanelState = { loading: false }
+/** The adapter the runtime logged it selected, kept apart from the detected list. */
+let runtimeAdapter: RuntimeAdapter | undefined
 let gpuRequest = 0
 let values: Values = {}
 let definitions = new Map<string, Definition>()
@@ -790,6 +793,11 @@ function resetLiveMetrics(kind: ProcessKind): void {
 
 function ingestLogMetrics(line: LogLine): void {
   const text = line.text
+  const selected = process?.active ? parseRuntimeAdapter(text) : null
+  if (selected) {
+    runtimeAdapter = selected
+    if (tab === 'GPU') renderPane()
+  }
   if (process?.active && process.kind === 'play' && updateFrameMetrics(telemetry, text)) {
     updateHeroLiveReadout()
     updateTopbarLiveChip()
@@ -3092,7 +3100,7 @@ function renderPane(): void {
       drawSettingsTabContent()
       break
     case 'GPU':
-      replaceContent(pane, renderGpuPanel(gpuPanel, telemetry, playing()))
+      replaceContent(pane, renderGpuPanel({ ...gpuPanel, runtime: runtimeAdapter, launcherGpu: hardware }, telemetry, playing()))
       if (!gpuPanel.report && !gpuPanel.loading && !gpuPanel.error) void detectGpus()
       break
     case 'Mods':

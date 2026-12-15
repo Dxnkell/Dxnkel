@@ -235,6 +235,7 @@ export interface GpuDevice {
   detectionStatus: string
   /* Phase 4.5 fields; absent in older reports. */
   pciBusId?: string | null
+  adapterLuid?: string | null
   driverName?: string | null
   gpuKind?: string
   memory?: GpuMemory
