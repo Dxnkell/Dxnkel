@@ -42,7 +42,7 @@ function Assert-PackageFailure([string]$Pattern) {
 try {
     [void][IO.Directory]::CreateDirectory((Split-Path -Parent $packager))
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\build-release.ps1') -Destination $packager
-    foreach ($file in @('LICENSE', 'README.md', 'scripts/get-runtimes.ps1', 'crates/larp-ultrawide/CREDITS.txt',
+    foreach ($file in @('LICENSE', 'NOTICE', 'README.md', 'scripts/get-runtimes.ps1', 'crates/larp-ultrawide/CREDITS.txt',
         'crates/larp-gpu/d3d12ma/LICENSE.txt', 'crates/larp-gpu/d3d12ma/NOTICES.txt')) {
         Set-FixtureFile $file 'fixture'
     }
@@ -139,6 +139,10 @@ try {
     try {
         $scripts = @($archive.Entries.FullName -like 'linux/*')
         if (Compare-Object $linux $scripts) { throw "Unexpected Linux files: $scripts" }
+        # GPL-3.0 requires the licence and attribution notices to ship (GPLv3 Sec. 5).
+        foreach ($required in 'LICENSE', 'NOTICE') {
+            if ($required -notin $archive.Entries.FullName) { throw "Release ZIP is missing $required." }
+        }
         $shaders = @($archive.Entries.FullName -like 'shader-replace/*')
         $expected = @('shader-replace/bbbbbbbbbbbbbbbb.compute.dxil', "shader-replace/$shadow.dxil", $odName)
         if (Compare-Object $expected $shaders) {
@@ -168,7 +172,8 @@ try {
     if (Compare-Object @('dxnkel-win64.zip', $linuxName, 'SHA256SUMS.txt') $assets) { throw "Unexpected combined assets: $assets" }
     $entries = @(python -B -c "import sys, tarfile; print(*tarfile.open(sys.argv[1]).getnames(), sep='\n')" $linuxArchive)
     if ($LASTEXITCODE -or 'vodka/vodka-launcher' -notin $entries -or "vodka/$odName" -notin $entries -or
-        'vodka/linux/launcher.py' -notin $entries -or 'vodka/dxnkel-launcher.exe' -in $entries) {
+        'vodka/linux/launcher.py' -notin $entries -or 'vodka/dxnkel-launcher.exe' -in $entries -or
+        'vodka/NOTICE' -notin $entries -or 'vodka/LICENSE' -notin $entries) {
         throw "Incorrect Linux archive: $entries"
     }
     [IO.File]::Delete($linuxArchive)
