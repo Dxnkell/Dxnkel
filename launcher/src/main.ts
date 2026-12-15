@@ -1,6 +1,7 @@
 import { dlssFrameGenerationLimit, runtimePlan, vendor } from './runtimePlan'
 import { updateFrameMetrics } from './frameMetrics'
 import { renderGpuPanel, renderPerformance, type GpuPanelState } from './gpuPanel'
+import { renderTechnologies, TECH_TEXT, type TechnologiesState, type TechnologyView } from './technologies'
 import { accountView, ACCOUNT_TEXT, type Account, type AccountState } from './account'
 import { parseRuntimeAdapter, type RuntimeAdapter } from './runtimeAdapter'
 import { renderMods, type ModChange, type ModList } from './mods'
@@ -107,6 +108,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'Runtimes', label: 'Runtimes', icon: icons.runtimes },
   { id: 'Console', label: 'Console', icon: icons.console },
   { id: 'Account', label: 'Account', icon: icons.shieldCheck },
+  { id: 'Technologies', label: 'Technologies', icon: icons.spark },
 ]
 
 const TITLE_CASE: Values = {
@@ -156,6 +158,9 @@ let account: AccountState = { state: 'loading' }
 let accountChecked = false
 let accountBusy = false
 let accountRequest = 0
+/** DXNKEL technology matrix, joined to the detected GPU. */
+let technologies: TechnologiesState = { loading: false }
+let technologiesRequest = 0
 let values: Values = {}
 let definitions = new Map<string, Definition>()
 let process: ProcessStatus | undefined
@@ -851,6 +856,8 @@ function getTopbarSubtitle(): string {
       return t('{0} lines captured', logLines.length.toLocaleString(getLanguage()))
     case 'Account':
       return t(ACCOUNT_TEXT.topbar)
+    case 'Technologies':
+      return t('Verified vendor technologies and your GPU support.')
   }
 }
 
@@ -3128,6 +3135,10 @@ function renderPane(): void {
       replaceContent(pane, renderAccountPanel())
       if (!accountChecked && !accountBusy) void loadAccount()
       break
+    case 'Technologies':
+      replaceContent(pane, renderTechnologies(technologies))
+      if (!technologies.views && !technologies.loading && !technologies.error) void detectTechnologies()
+      break
   }
 
   updateChrome()
@@ -3966,6 +3977,10 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement, clickCoun
       break
     case 'discord-logout':
       await discordLogout()
+      break
+    case 'tech-retry':
+      technologies = { loading: false }
+      await detectTechnologies()
       break
     case 'mods-refresh':
       await refreshMods()
@@ -5146,6 +5161,24 @@ async function detectGpus(): Promise<void> {
     if (serial === gpuRequest) gpuPanel = { report: gpuPanel.report, loading: false, error: backendText(String(error)) }
   }
   if (serial === gpuRequest && tab === 'GPU') renderPane()
+}
+
+/** Ask the backend for the technology matrix joined to the detected GPU. */
+async function detectTechnologies(): Promise<void> {
+  const serial = ++technologiesRequest
+  technologies = { ...technologies, loading: true, error: undefined }
+  if (tab === 'Technologies') renderPane()
+  try {
+    const report = await invoke<{ gpuModel: string | null; views: TechnologyView[] }>('gpu_technologies')
+    if (serial === technologiesRequest) {
+      technologies = { loading: false, views: report.views, gpuModel: report.gpuModel ?? undefined }
+    }
+  } catch (error) {
+    if (serial === technologiesRequest) {
+      technologies = { views: technologies.views, loading: false, error: backendText(String(error)) }
+    }
+  }
+  if (serial === technologiesRequest && tab === 'Technologies') renderPane()
 }
 
 // DXNKEL account panel: Discord login, membership status, free access, logout.
