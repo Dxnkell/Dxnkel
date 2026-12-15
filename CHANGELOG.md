@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.2-dxnkel.2 - DXNKEL visual identity
+
+DXNKEL is a community fork of VODKA, maintained at [Dxnkell/dxnkel](https://github.com/Dxnkell/dxnkel). This release introduces an original DXNKEL visual identity and removes the upstream project's user-facing branding from the app. No runtime, GPU, frame-pacing or performance behaviour changes; the launcher binary, settings schema and update channel are unchanged from `0.7.2-dxnkel.1`.
+
+### Added
+- Original DXNKEL mark (a geometric "D" with a forward chevron), app-tile icon and horizontal lockup under `launcher/src/assets/brand/`.
+- Favicon (SVG + PNG + apple-touch) wired into the launcher.
+- `docs/DXNKEL_BRANDING_AUDIT.md`: a full inventory classifying every upstream reference as user-facing, attribution/legal, internal or historical.
+
+### Changed
+- The side rail now shows the DXNKEL mark and wordmark; the previous "VODKA by skuza" pill and the Fluxer/Ko-fi community links were removed.
+- README no longer names the upstream project in its prose; the GPL-3.0 attribution now points to `NOTICE`.
+- The saved UI-scale `localStorage` key was renamed, with a one-time migration that preserves the user's existing choice.
+
+### Preserved (GPL-3.0 attribution, unchanged)
+- `LICENSE`, `NOTICE`, `docs/VODKA-README.md`, per-file source copyright headers and the `CHANGELOG` history keep the full upstream attribution. Internal identifiers (crate names, `LARP_*`/`VODKA_RUNNER` environment variables, config paths, the update mirror) are unchanged for compatibility.
+
 ## 0.7.2-dxnkel.1 - DXNKEL on the v0.7.2 base
 
 DXNKEL is a community fork of VODKA, maintained at [Dxnkell/dxnkel](https://github.com/Dxnkell/dxnkel). This release rebases the DXNKEL changes onto upstream VODKA v0.7.2. The launcher updater only accepts DXNKEL releases (`vX.Y.Z-dxnkel.N`) published by this fork; upstream and other prereleases are ignored.
