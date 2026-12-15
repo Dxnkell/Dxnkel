@@ -7,6 +7,10 @@ Rendered (real) and presented frame rates are kept apart: generated = presented 
 The lows come from the per-frame times: "1% low" is the frame rate at the 99th
 percentile frame time, "0.1% low" at the 99.9th. Input latency is not recorded by the
 runtime and is not reported here.
+
+Every column of the recording has a known source (SOURCES). A column the runtime left
+empty is listed under "unmeasured" rather than filled in, and the metrics the runtime
+does not record at all (NOT_RECORDED) are named in the output.
 """
 
 import argparse
@@ -15,6 +19,31 @@ import json
 import math
 from pathlib import Path
 import sys
+
+
+# Where each per-second column comes from (larp-gpu/src/bench.rs).
+SOURCES = {
+    "real_fps": "frames the game rendered (its own presents)",
+    "presented_fps": "frames shown, generated ones included",
+    "generated_fps": "presented minus rendered",
+    "gpu_busy_est_pct": "the layer's estimate: time nothing of its own was queued (not a driver counter)",
+    "cpu_process_pct": "OS process times",
+    "cpu_system_pct": "OS system times",
+    "vram_used_mb": "DXGI QueryVideoMemoryInfo, local segment usage",
+    "vram_budget_mb": "DXGI QueryVideoMemoryInfo, local segment budget",
+    "shared_used_mb": "DXGI QueryVideoMemoryInfo, non-local (shared) segment usage",
+    "ram_process_mb": "OS process memory",
+    "ram_available_mb": "OS available physical memory",
+}
+
+# Asked for in benchmarks but not recorded by the runtime; never estimated here.
+NOT_RECORDED = (
+    "input latency (use NVIDIA FrameView or a high-speed camera)",
+    "GPU temperature",
+    "GPU power draw",
+    "CPU frame time (the frame time is presentation-to-presentation)",
+    "shader compilation time per frame",
+)
 
 
 def frames_path(seconds):
@@ -56,7 +85,7 @@ def summarize(seconds, skip=0.0, until=None):
         raise ValueError(f"{seconds}: no rows between {skip} s and {until if until is not None else 'the end'}")
     times = sorted(frames)
     total_ms = sum(frames)
-    p99, p999 = percentile(times, 99), percentile(times, 99.9)
+    p95, p99, p999 = percentile(times, 95), percentile(times, 99), percentile(times, 99.9)
     real = len(frames) * 1000.0 / total_ms
     presented = mean(floats(rows, "presented_fps"))
     generators = sorted({(r["fg_generator"], int(r["fg_multiplier"])) for r in rows})
@@ -64,6 +93,8 @@ def summarize(seconds, skip=0.0, until=None):
     vram_budget = floats(rows, "vram_budget_mb")
     ram_process = floats(rows, "ram_process_mb")
     ram_available = floats(rows, "ram_available_mb")
+    shared_used = floats(rows, "shared_used_mb")
+    unmeasured = sorted(k for k in SOURCES if not floats(rows, k))
     return {
         "run": seconds.name,
         "seconds": len(rows),
@@ -73,7 +104,9 @@ def summarize(seconds, skip=0.0, until=None):
         "generated_fps": max(0.0, presented - mean(floats(rows, "real_fps"))) if presented is not None else None,
         "frame_ms_avg": total_ms / len(frames),
         "frame_ms_p50": percentile(times, 50),
+        "frame_ms_p95": p95,
         "frame_ms_p99": p99,
+        "frame_ms_p99_9": p999,
         "frame_ms_max": times[-1],
         "low_1pct_fps": 1000.0 / p99,
         "low_0_1pct_fps": 1000.0 / p999,
@@ -85,6 +118,8 @@ def summarize(seconds, skip=0.0, until=None):
         "vram_budget_mb_min": min(vram_budget, default=None),
         "ram_process_mb_max": max(ram_process, default=None),
         "ram_available_mb_min": min(ram_available, default=None),
+        "shared_used_mb_max": max(shared_used, default=None),
+        "unmeasured": unmeasured,
         "frame_generation": ", ".join(g if g == "off" else f"{g} {m}x" for g, m in generators),
     }
 
@@ -97,7 +132,9 @@ LABELS = [
     ("generated_fps", "Generated FPS", "{:.1f}"),
     ("frame_ms_avg", "Frame time avg (ms)", "{:.2f}"),
     ("frame_ms_p50", "Frame time p50 (ms)", "{:.2f}"),
+    ("frame_ms_p95", "Frame time p95 (ms)", "{:.2f}"),
     ("frame_ms_p99", "Frame time p99 (ms)", "{:.2f}"),
+    ("frame_ms_p99_9", "Frame time p99.9 (ms)", "{:.2f}"),
     ("frame_ms_max", "Frame time max (ms)", "{:.2f}"),
     ("low_1pct_fps", "1% low (FPS)", "{:.1f}"),
     ("low_0_1pct_fps", "0.1% low (FPS)", "{:.1f}"),
@@ -109,6 +146,7 @@ LABELS = [
     ("vram_budget_mb_min", "VRAM budget min (MB)", "{:.0f}"),
     ("ram_process_mb_max", "RAM, game process max (MB)", "{:.0f}"),
     ("ram_available_mb_min", "RAM, system free min (MB)", "{:.0f}"),
+    ("shared_used_mb_max", "Shared GPU memory used max (MB)", "{:.0f}"),
     ("frame_generation", "Frame generation", "{}"),
 ]
 
@@ -123,6 +161,10 @@ def table(summaries):
     for key, label, fmt in LABELS:
         lines.append(label.ljust(width) + "  " + "  ".join(cell(s, key, fmt).rjust(c) for s, c in zip(summaries, cols)))
     lines.append("Input latency: not recorded (use NVIDIA FrameView or a high-speed camera).")
+    lines.append("Not recorded by the runtime: " + "; ".join(NOT_RECORDED[1:]) + ".")
+    for s in summaries:
+        if s.get("unmeasured"):
+            lines.append(f"{s['run']}: empty in this recording: {', '.join(s['unmeasured'])}")
     return "\n".join(lines)
 
 

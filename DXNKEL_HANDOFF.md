@@ -3,18 +3,18 @@
 Resume point for a new session. Read this first, then check `git status`,
 the open pull requests and the latest CI runs before doing anything.
 
-_Last updated: 2026-12-15 (Phase 4.7 branch ready; Phase 5 branch prepared)._
+_Last updated: 2026-12-15 (Phases 4.5–4.7 merged; Phase 5 PR open)._
 
 ## Approved plan (one continuous task)
 
 1. Phase 4.5 — Linux GPU detection — **merged (#11, 10253dc)**
-2. Phase 4.6 — launcher GPU panel (Tauri + Tk, 13 languages) — **PR #12**
-3. Phase 4.7 — AMD / NVIDIA / Intel compatibility validation — **branch `claude/gpu-compatibility`**
-4. Phase 5 — GPU optimization engine and benchmark — **branch `claude/gpu-optimization`** (local worktree `/home/user/dxnkel-wt5`, on top of 4.7)
+2. Phase 4.6 — launcher GPU panel (Tauri + Tk, 13 languages) — **merged (#12, 558d49c)**
+3. Phase 4.7 — AMD / NVIDIA / Intel compatibility validation — **merged (#13, 1c2cf8a)**
+4. Phase 5 — GPU optimization engine and benchmark — **PR open (`claude/gpu-optimization`)**
 
 Rules in force: one branch and one PR per phase; separate commits; merge only
 when **both** Windows and Linux CI are green; never report simulated tests as
-real-hardware tests (`NOT RUN — HARDWARE REQUIRED`); never claim unmeasured
+real-hardware tests (`NOT RUN — REAL HARDWARE REQUIRED`); never claim unmeasured
 FPS gains; do not touch original game files, DRM/licensing
 (`larp-hle/src/modules/xstore.rs`), or bundle NVIDIA DLLs; do not mass-format
 upstream crates (they are not rustfmt-clean upstream).
@@ -27,6 +27,8 @@ upstream crates (they are not rustfmt-clean upstream).
 | 4.3 Windows DXGI detection | #9 | 77b2da1 |
 | 4.4 serde + `gpu_identity` Tauri command | #10 | 1b3d005 |
 | 4.5 Linux GPU detection | #11 | 10253dc |
+| 4.6 launcher GPU panel | #12 | 558d49c |
+| 4.7 compatibility validation | #13 | 1c2cf8a |
 
 ## Phase 4.5 (branch `claude/linux-gpu-detect`)
 
@@ -71,12 +73,11 @@ languages); `3481f90` `docs/gpu-compatibility.md`. One open issue: launcher
 Commits: `8ad2182` `scripts/bench_ab.py` + bench summary additions (p95,
 p99.9, shared memory, sources, unmeasured), Linux CI runs `test_bench_*.py`;
 `ee0bbef` `docs/performance-profile.md`. No runtime optimization applied, no
-FPS claim: everything performance-related is NOT RUN — HARDWARE REQUIRED.
+FPS claim: everything performance-related is NOT RUN — REAL HARDWARE REQUIRED.
 
 ## Next steps
 
-1. Merge order: PR #12 (4.6) → 4.7 PR → Phase 5 PR, each only with both CIs
-   green; rebase the next branch on `main` after each merge.
+1. Merge the Phase 5 PR only with both CIs green.
 2. Final report (24 sections) as PDF + markdown.
 3. After merging, the next real step is hardware: run the procedure in
    `docs/gpu-compatibility.md` §5 and the A/B procedure in
