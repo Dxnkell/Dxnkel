@@ -164,6 +164,138 @@ pub enum DetectionStatus {
     SoftwareAdapter,
 }
 
+/// Integrated, discrete, virtual or CPU device. [`GpuKind::Unknown`] unless a
+/// source (Vulkan's device type) actually says so; never inferred from memory
+/// size alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
+pub enum GpuKind {
+    Integrated,
+    Discrete,
+    Virtual,
+    Cpu,
+    #[default]
+    Unknown,
+}
+
+/// Which subsystem produced a [`GpuDeviceInfo`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
+pub enum DetectionSource {
+    /// Windows DXGI / Direct3D 12.
+    Dxgi,
+    /// Linux `/sys/class/drm`, optionally completed by Vulkan.
+    LinuxSysfs,
+    /// Vulkan only (no matching DRM entry was found).
+    Vulkan,
+    /// Built from a caller-supplied descriptor (tests, simulations).
+    #[default]
+    Unspecified,
+}
+
+/// Where the memory figures in [`GpuMemory`] came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
+pub enum MemorySource {
+    /// `DXGI_ADAPTER_DESC1` (and `QueryVideoMemoryInfo` for budget/usage).
+    Dxgi,
+    /// amdgpu `mem_info_*` sysfs files.
+    Sysfs,
+    /// Vulkan memory heaps (and `VK_EXT_memory_budget`).
+    Vulkan,
+    /// Taken as given from a caller-supplied descriptor.
+    Reported,
+    /// No source could provide memory figures.
+    #[default]
+    Unavailable,
+}
+
+/// GPU memory, with every figure kept apart and optional: dedicated VRAM is
+/// never mixed with shared system memory, and the budget and current usage
+/// are separate again. `None` means the figure was not available — it is never
+/// guessed. An integrated GPU can report `Some(0)` dedicated VRAM; that is not
+/// an error.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
+pub struct GpuMemory {
+    /// Physical memory on the GPU (or reserved for it).
+    pub dedicated_vram_bytes: Option<u64>,
+    /// System memory the GPU can use. Never physical VRAM.
+    pub shared_system_memory_bytes: Option<u64>,
+    /// How much of the dedicated memory the OS lets this process use.
+    pub budget_bytes: Option<u64>,
+    /// Dedicated memory currently in use.
+    pub used_bytes: Option<u64>,
+    pub source: MemorySource,
+}
+
+/// Facts a Vulkan physical device reported. Complements DXGI / sysfs; never
+/// replaces them.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
+pub struct VulkanInfo {
+    /// Device API version, `major.minor.patch`.
+    pub api_version: String,
+    pub device_name: String,
+    pub vendor_id: u32,
+    pub device_id: u32,
+    /// `VkPhysicalDeviceIDProperties::deviceUUID`, lowercase hex.
+    pub device_uuid: Option<String>,
+    /// `VK_EXT_pci_bus_info`, formatted like sysfs (`0000:03:00.0`).
+    pub pci_bus_id: Option<String>,
+    /// `VkPhysicalDeviceDriverProperties::driverName` (e.g. "radv").
+    pub driver_name: Option<String>,
+    /// `VkPhysicalDeviceDriverProperties::driverInfo` (e.g. "Mesa 24.0.5").
+    pub driver_info: Option<String>,
+    pub device_kind: GpuKind,
+    pub ray_tracing_pipeline: bool,
+    pub acceleration_structure: bool,
+    pub ray_query: bool,
+    /// Size of the largest `DEVICE_LOCAL` heap.
+    pub largest_device_local_heap_bytes: Option<u64>,
+    /// Size of the largest heap that is not `DEVICE_LOCAL` (system memory).
+    pub largest_host_heap_bytes: Option<u64>,
+    /// `VK_EXT_memory_budget` budget and usage of the largest device-local heap.
+    pub device_local_budget_bytes: Option<u64>,
+    pub device_local_usage_bytes: Option<u64>,
+}
+
+/// Platform facts that are not part of a [`RawAdapter`] descriptor.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct AdapterExtras {
+    pub pci_bus_id: Option<String>,
+    pub driver_name: Option<String>,
+    pub gpu_kind: GpuKind,
+    pub memory: GpuMemory,
+    pub vulkan: Option<VulkanInfo>,
+    pub source: DetectionSource,
+    /// Driver version to use when the descriptor carries no raw DXGI version
+    /// (Linux kernel module or Vulkan driver info).
+    pub driver_version_text: Option<String>,
+}
+
+impl AdapterExtras {
+    /// The extras implied by a descriptor alone: both memory figures as given.
+    #[must_use]
+    pub fn reported(raw: &RawAdapter) -> Self {
+        Self {
+            memory: GpuMemory {
+                dedicated_vram_bytes: Some(raw.dedicated_video_memory),
+                shared_system_memory_bytes: Some(raw.shared_system_memory),
+                budget_bytes: None,
+                used_bytes: None,
+                source: MemorySource::Reported,
+            },
+            ..Self::default()
+        }
+    }
+}
+
 /// A detected adapter: its pure [`GpuIdentity`] plus the live facts a real
 /// query provides. Missing facts are `None` / `Unknown`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -181,6 +313,23 @@ pub struct GpuDeviceInfo {
     pub dx12_feature_level: Dx12FeatureLevel,
     pub ray_tracing_runtime: RayTracingRuntime,
     pub detection_status: DetectionStatus,
+    // Phase 4.5 additions. Defaulted on deserialization so Phase 4.4 JSON still
+    // parses; `memory` is the authoritative memory view (the two legacy byte
+    // fields above are `0` when a figure is unknown).
+    /// PCI bus id (`0000:03:00.0`), when the platform exposes it.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub pci_bus_id: Option<String>,
+    /// Kernel / OS driver name (e.g. `amdgpu`, `nvidia`, `i915`, `xe`).
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub driver_name: Option<String>,
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub gpu_kind: GpuKind,
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub memory: GpuMemory,
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub vulkan: Option<VulkanInfo>,
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub source: DetectionSource,
 }
 
 impl GpuDeviceInfo {
@@ -217,13 +366,23 @@ fn format_driver_version(raw: u64) -> String {
 }
 
 /// Map a raw adapter descriptor to a [`GpuDeviceInfo`]. Pure and
-/// OS-independent: the real DXGI enumeration calls this after filling a
-/// [`RawAdapter`], and the tests call it with simulated descriptors.
+/// OS-independent: the tests call it with simulated descriptors. Memory is
+/// taken as given by the descriptor.
 #[must_use]
 pub fn classify_adapter(raw: &RawAdapter) -> GpuDeviceInfo {
+    classify_adapter_with(raw, AdapterExtras::reported(raw))
+}
+
+/// Map a raw descriptor plus platform facts to a [`GpuDeviceInfo`]. Used by the
+/// DXGI and Linux detectors. Pure.
+#[must_use]
+pub fn classify_adapter_with(raw: &RawAdapter, extras: AdapterExtras) -> GpuDeviceInfo {
     let identity = GpuIdentity::classify(raw.vendor_id, raw.device_id, &raw.name);
 
-    let driver_version = raw.driver_version_raw.map(format_driver_version);
+    let driver_version = raw
+        .driver_version_raw
+        .map(format_driver_version)
+        .or(extras.driver_version_text);
     let dx12_feature_level = raw
         .dx12_feature_level_raw
         .map_or(Dx12FeatureLevel::Unknown, Dx12FeatureLevel::from_raw);
@@ -231,9 +390,19 @@ pub fn classify_adapter(raw: &RawAdapter) -> GpuDeviceInfo {
         .raytracing_tier_raw
         .map_or(RayTracingRuntime::Unknown, RayTracingRuntime::from_tier);
 
+    // What counts as a gap depends on the platform: DXGI should yield a
+    // driver version and a Direct3D 12 feature level; Linux gets its runtime
+    // facts (driver info, ray tracing) from Vulkan.
+    let gaps = driver_version.is_none()
+        || match extras.source {
+            DetectionSource::LinuxSysfs | DetectionSource::Vulkan => extras.vulkan.is_none(),
+            DetectionSource::Dxgi | DetectionSource::Unspecified => {
+                raw.dx12_feature_level_raw.is_none()
+            }
+        };
     let detection_status = if raw.is_software || is_warp(raw) {
         DetectionStatus::SoftwareAdapter
-    } else if raw.driver_version_raw.is_none() || raw.dx12_feature_level_raw.is_none() {
+    } else if gaps {
         DetectionStatus::DetectedWithGaps
     } else {
         DetectionStatus::Detected
@@ -241,12 +410,18 @@ pub fn classify_adapter(raw: &RawAdapter) -> GpuDeviceInfo {
 
     GpuDeviceInfo {
         identity,
-        vram_bytes: raw.dedicated_video_memory,
-        shared_memory_bytes: raw.shared_system_memory,
+        vram_bytes: extras.memory.dedicated_vram_bytes.unwrap_or(0),
+        shared_memory_bytes: extras.memory.shared_system_memory_bytes.unwrap_or(0),
         driver_version,
         dx12_feature_level,
         ray_tracing_runtime,
         detection_status,
+        pci_bus_id: extras.pci_bus_id,
+        driver_name: extras.driver_name,
+        gpu_kind: extras.gpu_kind,
+        memory: extras.memory,
+        vulkan: extras.vulkan,
+        source: extras.source,
     }
 }
 
@@ -261,7 +436,10 @@ pub fn classify_all(raw: &[RawAdapter]) -> Vec<GpuDeviceInfo> {
 /// software rasteriser as a GPU.
 #[must_use]
 pub fn real_gpus(infos: Vec<GpuDeviceInfo>) -> Vec<GpuDeviceInfo> {
-    infos.into_iter().filter(GpuDeviceInfo::is_real_gpu).collect()
+    infos
+        .into_iter()
+        .filter(GpuDeviceInfo::is_real_gpu)
+        .collect()
 }
 
 #[cfg(test)]
@@ -374,7 +552,10 @@ mod tests {
         let info = classify_adapter(&amd_rx6800xt());
         assert_eq!(info.identity.class.vendor, Vendor::Amd);
         assert_eq!(info.identity.class.architecture, Architecture::Rdna2);
-        assert_eq!(info.identity.class.confidence, DetectionConfidence::Confirmed);
+        assert_eq!(
+            info.identity.class.confidence,
+            DetectionConfidence::Confirmed
+        );
         assert_eq!(info.vram_bytes, 16 * GIB);
         assert_eq!(info.dx12_feature_level, Dx12FeatureLevel::Level12_2);
         assert_eq!(info.ray_tracing_runtime, RayTracingRuntime::Tier1_1);
@@ -391,7 +572,10 @@ mod tests {
         assert_eq!(info.identity.class.vendor, Vendor::Amd);
         assert_eq!(info.identity.class.architecture, Architecture::Rdna3);
         // RDNA 3 has no verified id range in the runtime, so it is name-based.
-        assert_eq!(info.identity.class.confidence, DetectionConfidence::Tentative);
+        assert_eq!(
+            info.identity.class.confidence,
+            DetectionConfidence::Tentative
+        );
         assert!(info.identity.capabilities.ray_tracing.claims_support());
         assert_eq!(info.detection_status, DetectionStatus::Detected);
     }
@@ -401,7 +585,10 @@ mod tests {
         let info = classify_adapter(&amd_rx9070xt());
         assert_eq!(info.identity.class.vendor, Vendor::Amd);
         assert_eq!(info.identity.class.architecture, Architecture::Rdna4);
-        assert_eq!(info.identity.class.confidence, DetectionConfidence::Confirmed);
+        assert_eq!(
+            info.identity.class.confidence,
+            DetectionConfidence::Confirmed
+        );
         assert_eq!(info.detection_status, DetectionStatus::Detected);
     }
 
@@ -412,7 +599,13 @@ mod tests {
         assert_eq!(info.identity.class.architecture, Architecture::Ada);
         // Phase 4.2 never upgrades DLSS FG from a name; this layer must not
         // either. Ada stays NeedsRuntimeCheck.
-        assert!(!info.identity.capabilities.dlss_frame_generation.claims_support());
+        assert!(
+            !info
+                .identity
+                .capabilities
+                .dlss_frame_generation
+                .claims_support()
+        );
         assert!(matches!(
             info.identity.capabilities.dlss_frame_generation,
             Support::NeedsRuntimeCheck(_)
@@ -426,7 +619,10 @@ mod tests {
         let info = classify_adapter(&intel_arc_a770());
         assert_eq!(info.identity.class.vendor, Vendor::Intel);
         assert_eq!(info.identity.class.architecture, Architecture::XeHpg);
-        assert_eq!(info.identity.class.confidence, DetectionConfidence::Confirmed);
+        assert_eq!(
+            info.identity.class.confidence,
+            DetectionConfidence::Confirmed
+        );
         assert!(info.ray_tracing_runtime.is_available());
         assert_eq!(info.detection_status, DetectionStatus::Detected);
     }
