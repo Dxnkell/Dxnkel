@@ -31,8 +31,9 @@ use windows::Win32::Graphics::Direct3D12::{
 };
 use windows::Win32::Graphics::Dxgi::{
     CreateDXGIFactory2, DXGI_ADAPTER_DESC1, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_CREATE_FACTORY_FLAGS,
-    DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter1, IDXGIAdapter3,
-    IDXGIDevice, IDXGIFactory4,
+    DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, DXGI_MEMORY_SEGMENT_GROUP_LOCAL,
+    DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter1, IDXGIAdapter3, IDXGIDevice, IDXGIFactory4,
+    IDXGIFactory6,
 };
 use windows::core::Interface;
 
@@ -55,13 +56,26 @@ pub fn detect_adapters() -> windows::core::Result<Vec<GpuDeviceInfo>> {
     // owns and drops. The error is propagated.
     let factory: IDXGIFactory4 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0)) }?;
 
+    // List adapters in Windows' high-performance order when it is available,
+    // the order larp-gpu's host.rs tries them in; older DXGI (and some Wine
+    // versions) only offer EnumAdapters1, in display order.
+    let preferred = factory.cast::<IDXGIFactory6>().ok();
     let mut out = Vec::new();
     let mut index = 0u32;
     loop {
-        // SAFETY: EnumAdapters1 takes the next adapter index on a live factory.
+        // SAFETY: both calls take the next adapter index on a live factory.
         // Out-of-range indices return DXGI_ERROR_NOT_FOUND as Err, which ends
         // the loop; any adapter returned is owned by `adapter`.
-        let adapter = match unsafe { factory.EnumAdapters1(index) } {
+        let next = match &preferred {
+            Some(f) => unsafe {
+                f.EnumAdapterByGpuPreference::<IDXGIAdapter1>(
+                    index,
+                    DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
+                )
+            },
+            None => unsafe { factory.EnumAdapters1(index) },
+        };
+        let adapter = match next {
             Ok(adapter) => adapter,
             Err(_) => break,
         };

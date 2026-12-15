@@ -417,7 +417,15 @@ pub fn classify_adapter_with(raw: &RawAdapter, extras: AdapterExtras) -> GpuDevi
                 raw.dx12_feature_level_raw.is_none()
             }
         };
-    let detection_status = if raw.is_software || is_warp(raw) {
+    let software = raw.is_software || is_warp(raw);
+    // A software rasteriser is never an integrated or discrete GPU, whatever
+    // the platform's flags say (WARP reports itself as UMA to D3D12).
+    let gpu_kind = match extras.gpu_kind {
+        GpuKind::Virtual | GpuKind::Cpu => extras.gpu_kind,
+        _ if software => GpuKind::Cpu,
+        kind => kind,
+    };
+    let detection_status = if software {
         DetectionStatus::SoftwareAdapter
     } else if gaps {
         DetectionStatus::DetectedWithGaps
@@ -435,7 +443,7 @@ pub fn classify_adapter_with(raw: &RawAdapter, extras: AdapterExtras) -> GpuDevi
         detection_status,
         pci_bus_id: extras.pci_bus_id,
         driver_name: extras.driver_name,
-        gpu_kind: extras.gpu_kind,
+        gpu_kind,
         memory: extras.memory,
         vulkan: extras.vulkan,
         source: extras.source,
@@ -667,6 +675,20 @@ mod tests {
         let info = classify_adapter(&warp_adapter());
         assert_eq!(info.detection_status, DetectionStatus::SoftwareAdapter);
         assert!(!info.is_real_gpu());
+    }
+
+    #[test]
+    fn warp_reporting_uma_is_still_a_cpu_adapter() {
+        // Seen on a Windows CI runner: WARP answers D3D12's UMA query with
+        // true, which made it look like an integrated GPU.
+        let extras = AdapterExtras {
+            gpu_kind: GpuKind::Integrated,
+            source: DetectionSource::Dxgi,
+            ..AdapterExtras::reported(&warp_adapter())
+        };
+        let info = classify_adapter_with(&warp_adapter(), extras);
+        assert_eq!(info.gpu_kind, GpuKind::Cpu);
+        assert_eq!(info.detection_status, DetectionStatus::SoftwareAdapter);
     }
 
     #[test]

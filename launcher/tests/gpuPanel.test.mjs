@@ -84,6 +84,8 @@ test('missing details read as Unavailable, never a guess', () => {
   assert.ok(html.includes('Some details could not be read.'))
   assert.equal(panel.featureLevelLabel('level12_2'), '12_2')
   assert.equal(panel.rayTracingRuntimeLabel(gpu({ rayTracingRuntime: 'tier1_1' })), 'DXR 1.1')
+  // The runtime needs tier 1.1 (rt.rs); tier 1.0 must not read as enough.
+  assert.match(panel.rayTracingRuntimeLabel(gpu({ rayTracingRuntime: 'tier1_0' })), /needs DXR 1\.1/)
 })
 
 test('multi-GPU reports render one card each and escape names', () => {
@@ -126,4 +128,24 @@ test('the panel is translated, including the reasons sent by the backend', async
   assert.ok(html.includes('GeForce RTX 50 serisi'))
   assert.ok(!html.includes('Requires an NVIDIA GeForce RTX 50-series GPU'))
   await setLanguage('en', null)
+})
+
+test('the GPU panel and the Play tab agree on DLSS frame generation for every golden GPU', async () => {
+  const { dlssFrameGeneration } = await import('../src/runtimePlan.ts')
+  const golden = JSON.parse(read('../../crates/dxnkel-gpu-identity/tests/golden/classification.json'))
+  const fromPanel = caps => {
+    const fg = panel.supportState(caps.dlssFrameGeneration)
+    const mfg = panel.supportState(caps.dlssMultiFrameGeneration)
+    if (fg.state === 'unsupported') return 'none'
+    if (mfg.state === 'runtime' && /RTX 50/.test(caps.dlssMultiFrameGeneration.needsRuntimeCheck)) return 'multi'
+    if (fg.state === 'runtime' && /Hardware-eligible/.test(caps.dlssFrameGeneration.needsRuntimeCheck)) return 'single'
+    return 'unknown'
+  }
+  const mismatches = []
+  for (const c of golden.cases) {
+    const play = dlssFrameGeneration({ gpu: c.name, vendorId: c.vendorId || null })
+    const gpuPanel = fromPanel(c.capabilities)
+    if (play !== gpuPanel) mismatches.push(`${c.name}: Play ${play}, panel ${gpuPanel}`)
+  }
+  assert.deepEqual(mismatches, [])
 })

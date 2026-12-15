@@ -141,7 +141,8 @@ export function rayTracingRuntimeLabel(gpu: GpuDevice): string {
     case 'tier1_1':
       return 'DXR 1.1'
     case 'tier1_0':
-      return 'DXR 1.0'
+      // larp-gpu's rt.rs turns ray tracing on only at tier 1.1 (inline ray queries).
+      return t('DXR 1.0 (DXNKEL needs DXR 1.1)')
     case 'notSupported':
       return t('Not supported')
   }

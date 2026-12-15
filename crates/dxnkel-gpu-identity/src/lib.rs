@@ -251,50 +251,100 @@ fn amd_arch(device: u16, name: &str) -> (Architecture, DetectionConfidence) {
     }
 }
 
+/// Lowercase alphanumeric words of a name ("Radeon RX 7900 XTX" ->
+/// ["radeon", "rx", "7900", "xtx"]).
+fn words(name: &str) -> Vec<String> {
+    name.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_ascii_lowercase)
+        .collect()
+}
+
+/// The four-digit model number at the start of `word` ("7900", "6800m").
+fn model_number(word: &str) -> Option<u32> {
+    let digits: String = word.chars().take_while(char::is_ascii_digit).collect();
+    (digits.len() == 4).then(|| digits.parse().ok()).flatten()
+}
+
+/// RDNA generation from the name: a `pci.ids` chip codename ("Navi 21") or a
+/// Radeon RX model number ("RX 7900"). A bare number is not enough: "Radeon
+/// HD 7700" is a 2012 GCN card, not RDNA 3.
 fn amd_arch_from_name(name: &str) -> Option<Architecture> {
-    let n = name.to_ascii_lowercase();
-    // RX 9000 (RDNA 4), RX 7000 (RDNA 3), RX 6000 (RDNA 2) desktop families.
-    if n.contains("rx 90") || n.contains("9070") || n.contains("9060") {
-        Some(Architecture::Rdna4)
-    } else if n.contains("rx 79")
-        || n.contains("rx 78")
-        || n.contains("rx 77")
-        || n.contains("rx 76")
-        || n.contains("7900")
-        || n.contains("7800")
-        || n.contains("7700")
-        || n.contains("7600")
-    {
-        Some(Architecture::Rdna3)
-    } else if n.contains("rx 69")
-        || n.contains("rx 68")
-        || n.contains("rx 67")
-        || n.contains("rx 66")
-        || n.contains("rx 65")
-    {
-        Some(Architecture::Rdna2)
-    } else {
-        None
+    let w = words(name);
+    let after = |key: &str| w.iter().position(|x| x == key).and_then(|i| w.get(i + 1));
+    if let Some(navi) = after("navi") {
+        return match navi.as_bytes().first() {
+            Some(b'2') if navi.len() == 2 => Some(Architecture::Rdna2),
+            Some(b'3') if navi.len() == 2 => Some(Architecture::Rdna3),
+            Some(b'4') if navi.len() == 2 => Some(Architecture::Rdna4),
+            _ => None,
+        };
+    }
+    match after("rx").and_then(|m| model_number(m)) {
+        Some(9000..=9999) => Some(Architecture::Rdna4),
+        Some(7000..=7999) => Some(Architecture::Rdna3),
+        Some(6000..=6999) => Some(Architecture::Rdna2),
+        _ => None,
     }
 }
 
-/// NVIDIA generation from the adapter name. Always tentative: the PCI device id
-/// does not map cleanly to a marketing generation, and the real DLSS capability
-/// is left to the runtime.
+/// NVIDIA generation from the adapter name. Always tentative: the PCI device
+/// id does not map cleanly to a marketing generation, and the real DLSS
+/// capability is left to the runtime. In order of reliability: an explicit
+/// architecture name ("RTX 4000 Ada Generation"), a `pci.ids` chip codename
+/// ("AD104", "TU104GL"), the professional Quadro RTX (Turing) and RTX A-series
+/// (Ampere) names, then a GeForce model number. Professional "RTX 4000/5000"
+/// numbers are never read as GeForce RTX 40/50 cards.
 fn nvidia_arch(name: &str) -> (Architecture, DetectionConfidence) {
-    let n = name.to_ascii_uppercase();
-    let arch = if n.contains("RTX 50") || n.contains("BLACKWELL") {
-        Architecture::Blackwell
-    } else if n.contains("RTX 40") || n.contains("ADA") {
-        Architecture::Ada
-    } else if n.contains("RTX 30") || n.contains("AMPERE") {
-        Architecture::Ampere
-    } else if n.contains("RTX 20") || n.contains("GTX 16") || n.contains("TURING") {
-        Architecture::Turing
-    } else {
-        return (Architecture::Unknown, DetectionConfidence::Unknown);
+    let w = words(name);
+    let has = |k: &str| w.iter().any(|x| x == k);
+    let codename = |x: &str| -> Option<Architecture> {
+        let b = x.as_bytes();
+        let digits = b.len() >= 5 && b[2..5].iter().all(u8::is_ascii_digit);
+        match (digits, &x[..x.len().min(3)]) {
+            (true, "gb2") => Some(Architecture::Blackwell),
+            (true, "ad1") => Some(Architecture::Ada),
+            (true, "ga1") => Some(Architecture::Ampere),
+            (true, "tu1") => Some(Architecture::Turing),
+            _ => None,
+        }
     };
-    (arch, DetectionConfidence::Tentative)
+    let rtx_model = w.windows(2).find(|p| p[0] == "rtx").map(|p| p[1].as_str());
+    let arch = if has("blackwell") {
+        Some(Architecture::Blackwell)
+    } else if has("ada") {
+        Some(Architecture::Ada)
+    } else if has("ampere") {
+        Some(Architecture::Ampere)
+    } else if has("turing") {
+        Some(Architecture::Turing)
+    } else if let Some(a) = w.iter().find_map(|x| codename(x)) {
+        Some(a)
+    } else if has("quadro") && has("rtx") {
+        Some(Architecture::Turing)
+    } else if rtx_model.is_some_and(|m| {
+        m.len() > 1 && m.starts_with('a') && m[1..].bytes().all(|b| b.is_ascii_digit())
+    }) {
+        Some(Architecture::Ampere)
+    } else {
+        // GeForce RTX 2060 ... 5090: never a professional "RTX 4000".
+        match rtx_model.and_then(model_number).filter(|n| n % 1000 != 0) {
+            Some(5000..=5999) => Some(Architecture::Blackwell),
+            Some(4000..=4999) => Some(Architecture::Ada),
+            Some(3000..=3999) => Some(Architecture::Ampere),
+            Some(2000..=2999) => Some(Architecture::Turing),
+            _ => w
+                .windows(2)
+                .any(|p| {
+                    p[0] == "gtx" && model_number(&p[1]).is_some_and(|n| (1600..1700).contains(&n))
+                })
+                .then_some(Architecture::Turing),
+        }
+    };
+    match arch {
+        Some(a) => (a, DetectionConfidence::Tentative),
+        None => (Architecture::Unknown, DetectionConfidence::Unknown),
+    }
 }
 
 // Intel device ids, generated from the Linux kernel's
@@ -383,7 +433,9 @@ fn intel_arch_from_name(name: &str) -> Option<Architecture> {
             None
         };
     }
-    if n.contains("iris xe") || n.contains("uhd graphics") || n.contains("xe graphics") {
+    // "UHD Graphics" alone also names older Gen9 parts (UHD 620/630); the
+    // Xe-LP UHD parts are covered by the id table above.
+    if n.contains("iris xe") || n.contains("xe graphics") {
         return Some(Architecture::XeLp);
     }
     None
@@ -399,6 +451,20 @@ fn has_word(haystack: &str, word: &str) -> bool {
 
 fn name_has_rtx(name: &str) -> bool {
     name.to_ascii_uppercase().contains("RTX")
+}
+
+/// A GeForce GTX / MX or a pre-RTX Quadro: no DLSS Frame Generation of any
+/// generation, even when the architecture itself is not recognised.
+fn nvidia_without_rtx(name: &str) -> bool {
+    let w = words(name);
+    let rtx = w.iter().any(|x| x.starts_with("rtx"));
+    let mx = |x: &str| {
+        x.strip_prefix("mx")
+            .is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
+    };
+    !rtx && w
+        .iter()
+        .any(|x| x.starts_with("gtx") || mx(x) || x == "quadro")
 }
 
 fn name_has_gtx(name: &str) -> bool {
@@ -426,6 +492,7 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
 
     // DLSS: NVIDIA only, and never a definite claim from the model layer.
     let nvidia = matches!(vendor, Vendor::Nvidia);
+    let no_rtx = nvidia_without_rtx(name);
     let dlss_frame_generation = if !nvidia {
         Support::unsupported("Requires an NVIDIA GeForce RTX 40-series or newer GPU")
     } else {
@@ -434,6 +501,9 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
                 Support::needs_runtime("Hardware-eligible; confirmed at runtime by Streamline")
             }
             Turing | Ampere => Support::unsupported(
+                "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU",
+            ),
+            _ if no_rtx => Support::unsupported(
                 "DLSS Frame Generation requires a GeForce RTX 40-series or newer GPU",
             ),
             _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),
@@ -449,6 +519,9 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
             Turing | Ampere | Ada => {
                 Support::unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
             }
+            _ if no_rtx => {
+                Support::unsupported("Multi Frame Generation requires a GeForce RTX 50-series GPU")
+            }
             _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),
         }
     };
@@ -460,6 +533,9 @@ fn capabilities(vendor: Vendor, arch: Architecture, name: &str) -> Capabilities 
                 "RTX 50 plus a signed nvngx_dlssnr.dll required; off by default",
             ),
             Turing | Ampere | Ada => {
+                Support::unsupported("Neural Rendering requires a GeForce RTX 50-series GPU")
+            }
+            _ if no_rtx => {
                 Support::unsupported("Neural Rendering requires a GeForce RTX 50-series GPU")
             }
             _ => Support::needs_runtime("NVIDIA GPU; generation unknown, confirmed at runtime"),

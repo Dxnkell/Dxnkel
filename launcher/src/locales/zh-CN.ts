@@ -1337,5 +1337,6 @@ export default {
   "Start the game to see live measurements.": "启动游戏以查看实时测量值。",
   "Not measured": "未测量",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "帧率只统计游戏渲染的帧。此处不测量帧生成的输出。",
-  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "仅供参考：DXNKEL 会自行选择图形适配器。此列表不会改变该选择。"
+  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "仅供参考：DXNKEL 会自行选择图形适配器。此列表不会改变该选择。",
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0（DXNKEL 需要 DXR 1.1）"
 } satisfies Record<string, string>

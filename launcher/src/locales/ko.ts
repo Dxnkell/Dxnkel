@@ -1352,5 +1352,6 @@ export default {
   "Start the game to see live measurements.": "실시간 측정값을 보려면 게임을 시작하세요.",
   "Not measured": "측정 안 됨",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "프레임 속도는 게임이 렌더링한 프레임만 셉니다. 프레임 생성 출력은 여기서 측정하지 않습니다.",
-  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "정보 표시 전용입니다. DXNKEL은 그래픽 어댑터를 스스로 선택하며 이 목록은 그 선택을 바꾸지 않습니다."
+  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "정보 표시 전용입니다. DXNKEL은 그래픽 어댑터를 스스로 선택하며 이 목록은 그 선택을 바꾸지 않습니다.",
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (DXNKEL에는 DXR 1.1이 필요합니다)"
 } satisfies Record<string, string>

@@ -1137,5 +1137,6 @@ export default {
   "Start the game to see live measurements.": "ابدأ اللعبة لرؤية القياسات المباشرة.",
   "Not measured": "غير مقاس",
   "Frame rates count only the frames the game renders. Frame generation output is not measured here.": "تحسب معدلات الإطارات الإطارات التي تعرضها اللعبة فقط. لا يُقاس هنا ناتج توليد الإطارات.",
-  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "للمعلومات فقط: يختار DXNKEL محوّل الرسوميات بنفسه. لا تغيّر هذه القائمة هذا الاختيار."
+  "Information only: DXNKEL chooses its graphics adapter itself. This list does not change that choice.": "للمعلومات فقط: يختار DXNKEL محوّل الرسوميات بنفسه. لا تغيّر هذه القائمة هذا الاختيار.",
+  "DXR 1.0 (DXNKEL needs DXR 1.1)": "DXR 1.0 (يحتاج DXNKEL إلى DXR 1.1)"
 } satisfies Record<string, string>
