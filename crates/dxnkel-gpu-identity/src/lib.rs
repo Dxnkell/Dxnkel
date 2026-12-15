@@ -35,6 +35,7 @@
 #![deny(unsafe_code)]
 
 pub mod detect;
+pub mod registry;
 pub mod report;
 pub mod telemetry;
 

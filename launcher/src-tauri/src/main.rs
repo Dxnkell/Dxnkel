@@ -12,6 +12,7 @@ mod process;
 mod runtimes;
 mod save_import;
 mod settings;
+mod technologies;
 mod updater;
 
 use std::{
@@ -116,6 +117,14 @@ fn hardware_info() -> hardware::Hardware {
 #[tauri::command]
 fn gpu_identity() -> gpu_identity::GpuIdentityReport {
     gpu_identity::report()
+}
+
+// Read-only technology matrix (Phase 4.8), joined to the detected GPU. Shows
+// verified SDK versions and integration status; never offers an unsupported
+// feature as selectable.
+#[tauri::command]
+fn gpu_technologies() -> technologies::TechnologiesReport {
+    technologies::report()
 }
 
 #[tauri::command]
@@ -724,6 +733,7 @@ fn main() {
             bootstrap,
             hardware_info,
             gpu_identity,
+            gpu_technologies,
             check_path,
             save_config,
             load_settings,

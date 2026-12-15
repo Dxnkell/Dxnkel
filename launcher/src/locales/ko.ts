@@ -1,6 +1,27 @@
 // Full Korean (ko) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  // DXNKEL Technologies panel (Phase 4.8)
+  "Technologies": "기술",
+  "Verified vendor technologies and your GPU support.": "검증된 공급업체 기술과 GPU 지원 여부.",
+  "GPU Technologies": "GPU 기술",
+  "Officially verified SDK versions and DXNKEL integration status. A row is marked available only when your detected GPU truly supports it; unsupported features are never offered as a switch.": "공식적으로 검증된 SDK 버전과 DXNKEL 통합 상태입니다. 감지된 GPU가 실제로 지원할 때만 해당 항목이 사용 가능으로 표시되며, 지원되지 않는 기능은 결코 스위치로 제공되지 않습니다.",
+  "Matched to {0}": "{0}에 매칭됨",
+  "No GPU detected yet. Open the GPU tab to run detection, then reopen this tab.": "아직 GPU가 감지되지 않았습니다. GPU 탭을 열어 감지를 실행한 다음 이 탭을 다시 여세요.",
+  "Latest verified SDK": "최신 검증된 SDK",
+  "No benchmark is run here: real FPS, VRAM and latency need physical hardware, a game and the vendor SDK DLLs.": "여기서는 벤치마크를 실행하지 않습니다. 실제 FPS, VRAM, 지연 시간은 실제 하드웨어, 게임, 공급업체 SDK DLL이 필요합니다.",
+  "Integrated & verified": "통합 및 검증됨",
+  "Partially implemented": "부분 구현됨",
+  "Available, not integrated": "사용 가능, 미통합",
+  "Research required": "조사 필요",
+  "Not yet released": "아직 출시되지 않음",
+  "Benchmarked": "벤치마크됨",
+  "Not benchmarked": "벤치마크 안 됨",
+  "Available on your GPU": "내 GPU에서 사용 가능",
+  "Not on your GPU": "내 GPU에서 불가",
+  "Detection needed": "감지 필요",
+  "Cross-vendor": "공급업체 공통",
+  "Loading…": "불러오는 중…",
   "Account": "계정",
   "Automatic controller layout": "컨트롤러 레이아웃 자동 적용",
   "Match on-foot keyboard controls to the in-game controller layout. Turn off to use your button bindings directly.": "도보 이동 시 키보드 조작을 게임 내 컨트롤러 레이아웃에 맞춥니다. 끄면 지정한 키를 그대로 사용합니다.",

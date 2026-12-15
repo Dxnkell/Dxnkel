@@ -1,6 +1,27 @@
 // Traduction française du lanceur VODKA.
 // La clé est le texte anglais source ; utilisez les mêmes arguments numérotés ({0}, {1}…) dans la traduction.
 export default {
+  // DXNKEL Technologies panel (Phase 4.8)
+  "Technologies": "Technologies",
+  "Verified vendor technologies and your GPU support.": "Technologies constructeur vérifiées et la prise en charge de votre GPU.",
+  "GPU Technologies": "Technologies GPU",
+  "Officially verified SDK versions and DXNKEL integration status. A row is marked available only when your detected GPU truly supports it; unsupported features are never offered as a switch.": "Versions de SDK officiellement vérifiées et état d'intégration DXNKEL. Une ligne n'est marquée disponible que si votre GPU détecté la prend vraiment en charge ; les fonctions non prises en charge ne sont jamais proposées comme option.",
+  "Matched to {0}": "Associé à {0}",
+  "No GPU detected yet. Open the GPU tab to run detection, then reopen this tab.": "Aucun GPU détecté pour l'instant. Ouvrez l'onglet GPU pour lancer la détection, puis rouvrez cet onglet.",
+  "Latest verified SDK": "Dernier SDK vérifié",
+  "No benchmark is run here: real FPS, VRAM and latency need physical hardware, a game and the vendor SDK DLLs.": "Aucun benchmark n'est exécuté ici : les FPS, la VRAM et la latence réels nécessitent du matériel physique, un jeu et les DLL du SDK constructeur.",
+  "Integrated & verified": "Intégré et vérifié",
+  "Partially implemented": "Partiellement implémenté",
+  "Available, not integrated": "Disponible, non intégré",
+  "Research required": "Recherche requise",
+  "Not yet released": "Pas encore disponible",
+  "Benchmarked": "Testé (benchmark)",
+  "Not benchmarked": "Non testé (benchmark)",
+  "Available on your GPU": "Disponible sur votre GPU",
+  "Not on your GPU": "Pas sur votre GPU",
+  "Detection needed": "Détection requise",
+  "Cross-vendor": "Multi-constructeur",
+  "Loading…": "Chargement…",
   "Account": "Compte",
   "Automatic controller layout": "Configuration automatique de la manette",
   "Match on-foot keyboard controls to the in-game controller layout. Turn off to use your button bindings directly.": "Adapte les touches du clavier à pied à la configuration de la manette dans le jeu. Désactivez cette option pour utiliser directement vos raccourcis.",

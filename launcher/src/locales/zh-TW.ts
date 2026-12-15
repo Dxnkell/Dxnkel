@@ -1,6 +1,27 @@
 // Traditional Chinese launcher translations.
 // Adapted from the Simplified Chinese catalog with OpenCC and Taiwan-specific wording.
 export default {
+  // DXNKEL Technologies panel (Phase 4.8)
+  "Technologies": "技術",
+  "Verified vendor technologies and your GPU support.": "已驗證的廠商技術及你的 GPU 支援情況。",
+  "GPU Technologies": "GPU 技術",
+  "Officially verified SDK versions and DXNKEL integration status. A row is marked available only when your detected GPU truly supports it; unsupported features are never offered as a switch.": "官方驗證的 SDK 版本與 DXNKEL 整合狀態。僅當偵測到的 GPU 確實支援時，該列才標記為可用；不支援的功能永遠不會作為開關提供。",
+  "Matched to {0}": "比對到 {0}",
+  "No GPU detected yet. Open the GPU tab to run detection, then reopen this tab.": "尚未偵測到 GPU。開啟 GPU 分頁執行偵測，然後重新開啟此分頁。",
+  "Latest verified SDK": "最新已驗證 SDK",
+  "No benchmark is run here: real FPS, VRAM and latency need physical hardware, a game and the vendor SDK DLLs.": "此處不執行基準測試：真實的 FPS、顯示記憶體和延遲需要實體硬體、遊戲以及廠商 SDK DLL。",
+  "Integrated & verified": "已整合並驗證",
+  "Partially implemented": "部分實作",
+  "Available, not integrated": "可用，未整合",
+  "Research required": "需要研究",
+  "Not yet released": "尚未發佈",
+  "Benchmarked": "已基準測試",
+  "Not benchmarked": "未基準測試",
+  "Available on your GPU": "你的 GPU 支援",
+  "Not on your GPU": "你的 GPU 不支援",
+  "Detection needed": "需要偵測",
+  "Cross-vendor": "跨廠商",
+  "Loading…": "載入中…",
   "Account": "帳戶",
   "Automatic controller layout": "自動套用控制器配置",
   "Match on-foot keyboard controls to the in-game controller layout. Turn off to use your button bindings directly.": "讓步行時的鍵盤操作符合遊戲中的控制器配置。關閉後將直接使用你設定的按鍵綁定。",
