@@ -119,7 +119,7 @@ export default {
   "Amber": "Âmbar",
   "Appearance": "Aparência",
   "Appearance & Language": "Aparência e idioma",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "Aplica ajustes ao perfil do driver NVIDIA com <code>vodka nvprofile</code> (pode pedir permissão de administrador).",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "Aplica ajustes ao perfil do driver NVIDIA com <code>dxnkel nvprofile</code> (pode pedir permissão de administrador).",
   "Apply": "Aplicar",
   "Applying NVIDIA driver shader profile (UAC prompt)…": "Aplicando o perfil de shaders do driver NVIDIA (solicitação do UAC)…",
   "Applying NVIDIA shader profile (UAC prompt)…": "Aplicando o perfil de shaders da NVIDIA (solicitação do UAC)…",

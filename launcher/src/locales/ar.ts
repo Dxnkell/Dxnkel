@@ -119,7 +119,7 @@ export default {
   "Amber": "كهرماني",
   "Appearance": "المظهر",
   "Appearance & Language": "المظهر واللغة",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "يعدّل ملف تعريف برنامج تشغيل NVIDIA عبر <code>vodka nvprofile</code> (قد يتطلب صلاحيات المسؤول).",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "يعدّل ملف تعريف برنامج تشغيل NVIDIA عبر <code>dxnkel nvprofile</code> (قد يتطلب صلاحيات المسؤول).",
   "Apply": "تطبيق",
   "Applying NVIDIA driver shader profile (UAC prompt)…": "جارٍ تطبيق ملف تعريف مظللات برنامج تشغيل NVIDIA (مطالبة UAC)…",
   "Applying NVIDIA shader profile (UAC prompt)…": "جارٍ تطبيق ملف تعريف مظللات NVIDIA (مطالبة UAC)…",

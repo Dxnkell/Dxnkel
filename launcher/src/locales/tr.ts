@@ -137,7 +137,7 @@ export default {
   "Amber": "Kehribar",
   "Appearance": "Görünüm",
   "Appearance & Language": "Görünüm ve dil",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "<code>vodka nvprofile</code> komutuyla NVIDIA sürücü profilini ayarlar (yönetici izni gerekebilir).",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "<code>dxnkel nvprofile</code> komutuyla NVIDIA sürücü profilini ayarlar (yönetici izni gerekebilir).",
   "Apply": "Uygula",
   "Applying NVIDIA driver shader profile (UAC prompt)…": "NVIDIA sürücüsünün shader profili uygulanıyor (UAC istemi)…",
   "Applying NVIDIA shader profile (UAC prompt)…": "NVIDIA shader profili uygulanıyor (UAC istemi)…",

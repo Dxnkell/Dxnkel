@@ -120,7 +120,7 @@ export default {
   "Appearance": "外观",
   "Appearance & Language": "外观与语言",
   "Appearance & Theme": "外观与主题",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "通过 <code>vodka nvprofile</code> 应用 NVIDIA 驱动配置（可能需要管理员权限）。",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "通过 <code>dxnkel nvprofile</code> 应用 NVIDIA 驱动配置（可能需要管理员权限）。",
   "Applies to the DXNKEL launcher and all in-game overlays (F9 performance HUD, F10 menu, pipeline progress). Default: Ember.": "同时应用到启动器、F9 性能面板、F10 菜单和管线编译进度提示。默认主题为余烬。",
   "Apply": "应用",
   "Apply Best RTX Setup": "应用 RTX 推荐设置",

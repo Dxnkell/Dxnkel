@@ -122,7 +122,7 @@ export default {
   "Appearance": "꾸미기",
   "Appearance & Language": "화면 및 언어",
   "Appearance & Theme": "화면 및 테마",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "<code>vodka nvprofile</code>로 NVIDIA 드라이버 셰이더 힙 설정을 적용합니다 (관리자 권한 요청 가능).",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "<code>dxnkel nvprofile</code>로 NVIDIA 드라이버 셰이더 힙 설정을 적용합니다 (관리자 권한 요청 가능).",
   "Applies to the DXNKEL launcher and all in-game overlays (F9 performance HUD, F10 menu, pipeline progress). Default: Ember.": "DXNKEL 런처와 모든 인게임 오버레이(F9 성능 HUD, F10 메뉴, 파이프라인 진행률)에 동시에 적용됩니다. 기본값: Ember.",
   "Apply": "적용",
   "Apply Best RTX Setup": "RTX 권장 구성 적용",

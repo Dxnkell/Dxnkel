@@ -123,7 +123,7 @@ export default {
   "Appearance": "Оформление",
   "Appearance & Language": "Оформление и язык",
   "Appearance & Theme": "Внешний вид и тема",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "Настраивает профиль драйвера NVIDIA командой <code>vodka nvprofile</code>. Могут потребоваться права администратора.",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "Настраивает профиль драйвера NVIDIA командой <code>dxnkel nvprofile</code>. Могут потребоваться права администратора.",
   "Applies to the DXNKEL launcher and all in-game overlays (F9 performance HUD, F10 menu, pipeline progress). Default: Ember.": "Применяется к лаунчеру DXNKEL и внутриигровым оверлеям (панель производительности F9, меню F10, индикатор компиляции). Тема по умолчанию — «Угли».",
   "Apply": "Применить",
   "Apply Best RTX Setup": "Применить настройки для RTX",

@@ -127,7 +127,7 @@ export default {
   "Appearance & Language": "外觀與語言",
   "Appearance & Theme": "外觀與主題",
   "Applies NVIDIA driver profile tweaks via": "通過以下命令應用 NVIDIA 驅動配置調整：",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "透過 <code>vodka nvprofile</code> 套用 NVIDIA 驅動設定檔（可能需要系統管理員權限）。",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "透過 <code>dxnkel nvprofile</code> 套用 NVIDIA 驅動設定檔（可能需要系統管理員權限）。",
   "Applies to the DXNKEL launcher and all in-game overlays (F9 performance HUD, F10 menu, pipeline progress). Default: Ember.": "同時應用到啟動器、F9 效能面板、F10 選單和管線編譯進度提示。預設主題為餘燼。",
   "Apply": "套用",
   "Apply Best RTX Setup": "套用 RTX 建議設定",

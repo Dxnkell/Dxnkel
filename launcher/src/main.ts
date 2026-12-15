@@ -4967,7 +4967,10 @@ function mountShell(): void {
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
           <div class="wordmark" data-tauri-drag-region aria-label="DXNKEL · VODKA ${tx('by skuza')}">
-            <span class="wordmark-name" data-tauri-drag-region>DXNKEL</span>
+            <div class="wordmark-lockup" data-tauri-drag-region>
+              <span class="wordmark-mark" data-tauri-drag-region aria-hidden="true"><svg viewBox="0 0 64 64" fill="currentColor"><path fill-rule="evenodd" d="M15 8 L34 8 C51 8 59 19 59 32 C59 45 51 56 34 56 L15 56 Z M26 19 L34 19 C44 19 48 25 48 32 C48 39 44 45 34 45 L26 45 Z"/><path d="M29 23 L34 23 L42 32 L34 41 L29 41 L37 32 Z"/></svg></span>
+              <span class="wordmark-name" data-tauri-drag-region>DXNKEL</span>
+            </div>
             <span class="wordmark-by" data-tauri-drag-region>VODKA ${tx('by skuza')}</span>
           </div>
           <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">

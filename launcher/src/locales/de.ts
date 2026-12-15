@@ -119,7 +119,7 @@ export default {
   "Amber": "Bernstein",
   "Appearance": "Darstellung",
   "Appearance & Language": "Darstellung & Sprache",
-  "Applies NVIDIA driver profile tweaks via <code>vodka nvprofile</code> (may ask for admin rights).": "Passt das NVIDIA-Treiberprofil über <code>vodka nvprofile</code> an. Dafür sind eventuell Adminrechte nötig.",
+  "Applies NVIDIA driver profile tweaks via <code>dxnkel nvprofile</code> (may ask for admin rights).": "Passt das NVIDIA-Treiberprofil über <code>dxnkel nvprofile</code> an. Dafür sind eventuell Adminrechte nötig.",
   "Apply": "Übernehmen",
   "Applying NVIDIA driver shader profile (UAC prompt)…": "Shader-Profil des NVIDIA-Treibers wird angewendet (UAC-Abfrage)…",
   "Applying NVIDIA shader profile (UAC prompt)…": "NVIDIA-Shader-Profil wird angewendet (UAC-Abfrage)…",
