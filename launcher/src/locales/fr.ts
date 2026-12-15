@@ -1,6 +1,24 @@
 // Traduction française du lanceur VODKA.
 // La clé est le texte anglais source ; utilisez les mêmes arguments numérotés ({0}, {1}…) dans la traduction.
 export default {
+  "Dashboard": "Tableau de bord",
+  "Overview": "Vue d'ensemble",
+  "System": "Système",
+  "Readiness": "État de préparation",
+  "Access": "Accès",
+  "A live summary of your DXNKEL setup.": "Un résumé en direct de votre configuration DXNKEL.",
+  "A live summary of your DXNKEL setup. Everything here reflects real launcher state — no numbers are invented.": "Un résumé en direct de votre configuration DXNKEL. Tout ici reflète l'état réel du lanceur — aucun chiffre n'est inventé.",
+  "Game is running": "Le jeu est en cours",
+  "Live frame stats are on the Play tab.": "Les statistiques d'images en direct sont dans l'onglet Jouer.",
+  "Ready to launch": "Prêt à lancer",
+  "Everything checks out. Open Play to start.": "Tout est en ordre. Ouvrez Jouer pour démarrer.",
+  "Setup not finished": "Configuration non terminée",
+  "Finish PC setup before launching.": "Terminez la configuration du PC avant de lancer.",
+  "Open Play": "Ouvrir Jouer",
+  "Open Setup": "Ouvrir la configuration",
+  "Live stats": "Stats en direct",
+  "Logical cores": "Cœurs logiques",
+  "{0}/{1} verified": "{0}/{1} vérifiés",
   // DXNKEL Technologies panel (Phase 4.8)
   "Technologies": "Technologies",
   "Verified vendor technologies and your GPU support.": "Technologies constructeur vérifiées et la prise en charge de votre GPU.",

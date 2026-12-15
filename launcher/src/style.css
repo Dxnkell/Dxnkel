@@ -3189,3 +3189,141 @@ html[dir="rtl"] .link-btn[data-jump-settings="graphics"] > svg {
   width: 16px;
   height: 16px;
 }
+
+/* ============================================================================
+ * Dashboard (Overview) — read-only summary built from real launcher state.
+ * Tokens only; no raw hex, no independent spacing scale.
+ * ============================================================================ */
+.dash-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 2px;
+}
+
+.dash-head h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin: 0 0 4px;
+}
+
+.dash-head .muted {
+  font-size: 13px;
+  color: var(--fg-muted);
+  margin: 0;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.dash-card,
+.dash-session {
+  padding: 16px 18px;
+}
+
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dash-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.dash-session-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dash-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  margin: 0;
+}
+
+.dash-card-title svg {
+  width: 16px;
+  height: 16px;
+  color: var(--fg-muted);
+}
+
+.dash-hint {
+  font-size: 12px;
+  margin: 2px 0 0;
+}
+
+.dash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.dash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.dash-row dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg-muted);
+  min-width: 0;
+}
+
+.dash-row dd {
+  margin: 0;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-access {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dash-access-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  margin: 0;
+}
+
+.dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.dash-actions .btn svg {
+  width: 15px;
+  height: 15px;
+}

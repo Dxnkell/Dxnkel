@@ -1,5 +1,23 @@
 // English keys are also the fallback strings used by the launcher.
 export default {
+  "Dashboard": "Панель",
+  "Overview": "Обзор",
+  "System": "Система",
+  "Readiness": "Готовность",
+  "Access": "Доступ",
+  "A live summary of your DXNKEL setup.": "Актуальная сводка о вашей настройке DXNKEL.",
+  "A live summary of your DXNKEL setup. Everything here reflects real launcher state — no numbers are invented.": "Актуальная сводка о вашей настройке DXNKEL. Всё здесь отражает реальное состояние лаунчера — никакие числа не выдумываются.",
+  "Game is running": "Игра запущена",
+  "Live frame stats are on the Play tab.": "Живая статистика кадров — на вкладке «Играть».",
+  "Ready to launch": "Готово к запуску",
+  "Everything checks out. Open Play to start.": "Всё в порядке. Откройте «Играть», чтобы начать.",
+  "Setup not finished": "Настройка не завершена",
+  "Finish PC setup before launching.": "Завершите настройку ПК перед запуском.",
+  "Open Play": "Открыть «Играть»",
+  "Open Setup": "Открыть настройку",
+  "Live stats": "Живая статистика",
+  "Logical cores": "Логические ядра",
+  "{0}/{1} verified": "{0}/{1} проверено",
   // DXNKEL Technologies panel (Phase 4.8)
   "Technologies": "Технологии",
   "Verified vendor technologies and your GPU support.": "Проверенные технологии вендоров и поддержка вашего GPU.",

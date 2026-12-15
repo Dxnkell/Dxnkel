@@ -1,6 +1,24 @@
 // Traditional Chinese launcher translations.
 // Adapted from the Simplified Chinese catalog with OpenCC and Taiwan-specific wording.
 export default {
+  "Dashboard": "儀表板",
+  "Overview": "概覽",
+  "System": "系統",
+  "Readiness": "就緒狀態",
+  "Access": "存取",
+  "A live summary of your DXNKEL setup.": "你的 DXNKEL 設定的即時摘要。",
+  "A live summary of your DXNKEL setup. Everything here reflects real launcher state — no numbers are invented.": "你的 DXNKEL 設定的即時摘要。此處的一切都反映啟動器的真實狀態——不會捏造任何數字。",
+  "Game is running": "遊戲正在執行",
+  "Live frame stats are on the Play tab.": "即時幀率統計在「開始」分頁中。",
+  "Ready to launch": "可以啟動",
+  "Everything checks out. Open Play to start.": "一切就緒。開啟「開始」即可啟動。",
+  "Setup not finished": "設定尚未完成",
+  "Finish PC setup before launching.": "啟動前請先完成電腦設定。",
+  "Open Play": "開啟「開始」",
+  "Open Setup": "開啟設定",
+  "Live stats": "即時統計",
+  "Logical cores": "邏輯核心",
+  "{0}/{1} verified": "{0}/{1} 已驗證",
   // DXNKEL Technologies panel (Phase 4.8)
   "Technologies": "技術",
   "Verified vendor technologies and your GPU support.": "已驗證的廠商技術及你的 GPU 支援情況。",

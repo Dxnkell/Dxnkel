@@ -3,6 +3,7 @@ import { updateFrameMetrics } from './frameMetrics'
 import { renderGpuPanel, renderPerformance, type GpuPanelState } from './gpuPanel'
 import { renderTechnologies, TECH_TEXT, type TechnologiesState, type TechnologyView } from './technologies'
 import { accountView, ACCOUNT_TEXT, type Account, type AccountState } from './account'
+import { renderDashboard, type DashboardData } from './dashboard'
 import { parseRuntimeAdapter, type RuntimeAdapter } from './runtimeAdapter'
 import { renderMods, type ModChange, type ModList } from './mods'
 import { ShaderStats } from './shaderStats'
@@ -100,6 +101,7 @@ import './style.css'
 import './shell.css'
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'Dashboard', label: 'Dashboard', icon: icons.gauge },
   { id: 'Play', label: 'Play', icon: icons.play },
   { id: 'Setup', label: 'PC Setup', icon: icons.setup },
   { id: 'Settings', label: 'Settings', icon: icons.settings },
@@ -834,6 +836,8 @@ function getPageTitleHtml(): string {
 
 function getTopbarSubtitle(): string {
   switch (tab) {
+    case 'Dashboard':
+      return t('A live summary of your DXNKEL setup.')
     case 'Play':
       return ready
         ? t('Changes save automatically')
@@ -3095,6 +3099,24 @@ function applyTokenColorChange(tokenKey: string, hexValue: string, fromCoreAccen
  * Main View Renderer
  * ============================================================================ */
 
+function buildDashboardData(): DashboardData {
+  const { verified, recommended } = selectedRuntimes()
+  return {
+    gpuName: compactGpuName(hardware?.gpu),
+    gpuDetecting: hardwarePending && !hardware,
+    vram: hardware?.vramBytes != null ? formatBytes(hardware.vramBytes) : null,
+    cores: hardware?.logicalCores ?? null,
+    os: hardware?.os ?? null,
+    ready,
+    runtimesChecked,
+    runtimeVerified: verified,
+    runtimeTotal: recommended.length,
+    gameName: config.paths.gameDir ? baseName(config.paths.gameDir) : null,
+    account,
+    playing: playing(),
+  }
+}
+
 function renderPane(): void {
   const canvas = el('canvas')
   const pane = el('pane')
@@ -3104,6 +3126,10 @@ function renderPane(): void {
   pane.setAttribute('aria-labelledby', 'tab-' + tab)
 
   switch (tab) {
+    case 'Dashboard':
+      replaceContent(pane, renderDashboard(buildDashboardData()))
+      if (!accountChecked && !accountBusy) void loadAccount()
+      break
     case 'Play':
       replaceContent(pane, renderPlay())
       break
@@ -3434,7 +3460,7 @@ async function stopProcess(): Promise<void> {
 async function refreshRuntimes(rerender = true): Promise<void> {
   const request = ++runtimeRequest
   runtimeLoading = true
-  if (rerender && tab === 'Runtimes') renderPane()
+  if (rerender && (tab === 'Runtimes' || tab === 'Dashboard')) renderPane()
   try {
     const next = await invoke<Package[]>('runtime_status', { larpExe: config.paths.larpExe })
     if (request === runtimeRequest) {
@@ -3446,7 +3472,7 @@ async function refreshRuntimes(rerender = true): Promise<void> {
   } finally {
     if (request === runtimeRequest) {
       runtimeLoading = false
-      if (tab === 'Runtimes') renderPane()
+      if (tab === 'Runtimes' || tab === 'Dashboard') renderPane()
       else if (tab === 'Play') {
         updateQuickGraphics()
         updateFactsBar()
@@ -3485,7 +3511,7 @@ async function installRuntimeIds(ids: string[]): Promise<void> {
   } finally {
     runtimeBusy = false
     runtimeProgress = undefined
-    if (tab === 'Runtimes') renderPane()
+    if (tab === 'Runtimes' || tab === 'Dashboard') renderPane()
     else if (tab === 'Play') {
       updateQuickGraphics()
       updateFactsBar()
@@ -3542,7 +3568,7 @@ async function runRuntimeAction(act: string, id?: string): Promise<void> {
   } finally {
     runtimeBusy = false
     runtimeProgress = undefined
-    if (tab === 'Runtimes') renderPane()
+    if (tab === 'Runtimes' || tab === 'Dashboard') renderPane()
     else if (tab === 'Play') {
       updateQuickGraphics()
       updateFactsBar()
@@ -5055,7 +5081,7 @@ async function main(): Promise<void> {
     listen<ProcessStatus>('process-status', ({ payload }) => {
       const wasActive = !!process?.active
       process = payload
-      if (tab === 'Mods' && wasActive !== process.active) renderPane()
+      if ((tab === 'Mods' || tab === 'Dashboard') && wasActive !== process.active) renderPane()
       if (process.active && !wasActive) resetLiveMetrics(process.kind)
       if (!process.active) {
         stopping = false
@@ -5226,7 +5252,7 @@ function renderAccountPanel(): string {
 async function loadAccount(): Promise<void> {
   const serial = ++accountRequest
   accountBusy = true
-  if (tab === 'Account') renderPane()
+  if (tab === 'Account' || tab === 'Dashboard') renderPane()
   try {
     const next = await invoke<Account>('discord_account')
     if (serial === accountRequest) account = next
@@ -5236,7 +5262,7 @@ async function loadAccount(): Promise<void> {
     if (serial === accountRequest) {
       accountBusy = false
       accountChecked = true
-      if (tab === 'Account') renderPane()
+      if (tab === 'Account' || tab === 'Dashboard') renderPane()
     }
   }
 }
@@ -5245,7 +5271,7 @@ async function discordLogin(): Promise<void> {
   if (accountBusy) return
   const serial = ++accountRequest
   accountBusy = true
-  if (tab === 'Account') renderPane()
+  if (tab === 'Account' || tab === 'Dashboard') renderPane()
   try {
     const next = await invoke<Account>('discord_login')
     if (serial === accountRequest) account = next
@@ -5255,7 +5281,7 @@ async function discordLogin(): Promise<void> {
     if (serial === accountRequest) {
       accountBusy = false
       accountChecked = true
-      if (tab === 'Account') renderPane()
+      if (tab === 'Account' || tab === 'Dashboard') renderPane()
     }
   }
 }
@@ -5264,7 +5290,7 @@ async function discordLogout(): Promise<void> {
   if (accountBusy) return
   const serial = ++accountRequest
   accountBusy = true
-  if (tab === 'Account') renderPane()
+  if (tab === 'Account' || tab === 'Dashboard') renderPane()
   try {
     await invoke('discord_logout')
     if (serial === accountRequest) account = { state: 'signed_out', admin: false }
@@ -5273,7 +5299,7 @@ async function discordLogout(): Promise<void> {
   } finally {
     if (serial === accountRequest) {
       accountBusy = false
-      if (tab === 'Account') renderPane()
+      if (tab === 'Account' || tab === 'Dashboard') renderPane()
     }
   }
 }
@@ -5288,7 +5314,7 @@ async function detectHardware(): Promise<void> {
       updateQuickGraphics()
     } else if (tab === 'Settings') {
       drawSettingsTabContent()
-    } else if (tab === 'Runtimes') renderPane()
+    } else if (tab === 'Runtimes' || tab === 'Dashboard') renderPane()
     updateChrome()
     const meta = el('topbar-meta')
     if (meta && tab === 'Play') meta.textContent = getTopbarSubtitle()
