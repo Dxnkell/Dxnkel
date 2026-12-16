@@ -2,7 +2,7 @@ import { dlssFrameGenerationLimit, runtimePlan, vendor } from './runtimePlan'
 import { updateFrameMetrics } from './frameMetrics'
 import { renderGpuPanel, renderPerformance, type GpuPanelState } from './gpuPanel'
 import { renderTechnologies, TECH_TEXT, type TechnologiesState, type TechnologyView } from './technologies'
-import { accountView, ACCOUNT_TEXT, type Account, type AccountState } from './account'
+import { accountView, ACCOUNT_TEXT, gateView, GATE_TEXT, type Account, type AccountState } from './account'
 import { renderDashboard, type DashboardData } from './dashboard'
 import { parseRuntimeAdapter, type RuntimeAdapter } from './runtimeAdapter'
 import { renderMods, type ModChange, type ModList } from './mods'
@@ -4004,6 +4004,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement, clickCoun
     case 'discord-logout':
       await discordLogout()
       break
+    case 'gate-retry':
+      await loadAccount()
+      break
     case 'tech-retry':
       technologies = { loading: false }
       await detectTechnologies()
@@ -5036,6 +5039,8 @@ function mountShell(): void {
           ${icons.play}<span>${tx('Play')}</span>
         </button>
       </footer>
+
+      <section class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-label="${tx(GATE_TEXT.ariaLabel)}" hidden></section>
     </div>
 
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
@@ -5050,6 +5055,59 @@ function mountShell(): void {
         <button type="button" class="btn sm primary" data-action="palette-copy">${icons.copy}<span>${tx('Copy CSS Tokens')}</span></button>
       </div>
     </aside>`
+}
+
+const GATE_MARK_SVG =
+  '<svg viewBox="0 0 64 64" fill="currentColor"><path fill-rule="evenodd" d="M15 8 L34 8 C51 8 59 19 59 32 C59 45 51 56 34 56 L15 56 Z M26 19 L34 19 C44 19 48 25 48 32 C48 39 44 45 34 45 L26 45 Z"/><path d="M29 23 L34 23 L42 32 L34 41 L29 41 L37 32 Z"/></svg>'
+
+// The Discord sign-in gate. It covers the rail, workspace and footer (but never
+// the window controls, so the window can always be moved or closed) until the
+// account is a verified member, or until the backend says sign-in is not
+// configured / not reachable, in which case it fails open. Content is fully
+// rebuilt from the pure `gateView` model so the catalog stays the source of
+// required strings.
+function renderGate(): void {
+  const frame = el('app-frame')
+  const gate = el('auth-gate')
+  if (!frame || !gate) return
+  const gv = gateView(account, accountChecked)
+  frame.classList.toggle('gated', gv.open)
+  gate.hidden = !gv.open
+  if (!gv.open) {
+    gate.innerHTML = ''
+    return
+  }
+  const buttons: string[] = []
+  if (gv.showLogin) {
+    buttons.push(
+      `<button type="button" class="btn primary lg" data-action="discord-login"${accountBusy ? ' disabled' : ''}>${icons.chat}<span>${esc(
+        t(accountBusy ? ACCOUNT_TEXT.opening : ACCOUNT_TEXT.signIn),
+      )}</span></button>`,
+    )
+  }
+  if (gv.showRetry) {
+    buttons.push(
+      `<button type="button" class="btn primary lg" data-action="gate-retry"${accountBusy ? ' disabled' : ''}><span>${esc(
+        t(accountBusy ? ACCOUNT_TEXT.opening : GATE_TEXT.checkAgain),
+      )}</span></button>`,
+    )
+  }
+  if (gv.showLogout) {
+    buttons.push(
+      `<button type="button" class="btn ghost" data-action="discord-logout"${accountBusy ? ' disabled' : ''}><span>${esc(
+        t(ACCOUNT_TEXT.signOut),
+      )}</span></button>`,
+    )
+  }
+  const spinner = gv.mode === 'checking' ? '<div class="auth-gate-spinner" aria-hidden="true"></div>' : ''
+  gate.innerHTML = `
+    <div class="auth-gate-card">
+      <div class="auth-gate-mark" aria-hidden="true">${GATE_MARK_SVG}</div>
+      <h1 class="auth-gate-title">${esc(t(gv.title))}</h1>
+      ${gv.body ? `<p class="auth-gate-body">${esc(t(gv.body))}</p>` : ''}
+      ${spinner}
+      ${buttons.length ? `<div class="auth-gate-actions">${buttons.join('')}</div>` : ''}
+    </div>`
 }
 
 async function changeLanguage(value: string): Promise<void> {
@@ -5140,6 +5198,11 @@ async function main(): Promise<void> {
   applyThemeToDocument(config.theme)
   wireEvents()
   renderPane()
+  // Raise the sign-in gate immediately (checking state) and resolve the account
+  // eagerly, so the panel is covered until membership is verified or sign-in is
+  // found to be unconfigured/unavailable (fail open).
+  renderGate()
+  void loadAccount()
   void syncWindowMaxState()
   void applyUiScale()
   window.addEventListener('resize', () => {
@@ -5255,6 +5318,7 @@ async function loadAccount(): Promise<void> {
   const serial = ++accountRequest
   accountBusy = true
   if (tab === 'Account' || tab === 'Dashboard') renderPane()
+  renderGate()
   try {
     const next = await invoke<Account>('discord_account')
     if (serial === accountRequest) account = next
@@ -5265,6 +5329,7 @@ async function loadAccount(): Promise<void> {
       accountBusy = false
       accountChecked = true
       if (tab === 'Account' || tab === 'Dashboard') renderPane()
+  renderGate()
     }
   }
 }
@@ -5274,6 +5339,7 @@ async function discordLogin(): Promise<void> {
   const serial = ++accountRequest
   accountBusy = true
   if (tab === 'Account' || tab === 'Dashboard') renderPane()
+  renderGate()
   try {
     const next = await invoke<Account>('discord_login')
     if (serial === accountRequest) account = next
@@ -5284,6 +5350,7 @@ async function discordLogin(): Promise<void> {
       accountBusy = false
       accountChecked = true
       if (tab === 'Account' || tab === 'Dashboard') renderPane()
+  renderGate()
     }
   }
 }
@@ -5293,6 +5360,7 @@ async function discordLogout(): Promise<void> {
   const serial = ++accountRequest
   accountBusy = true
   if (tab === 'Account' || tab === 'Dashboard') renderPane()
+  renderGate()
   try {
     await invoke('discord_logout')
     if (serial === accountRequest) account = { state: 'signed_out', admin: false }
@@ -5302,6 +5370,7 @@ async function discordLogout(): Promise<void> {
     if (serial === accountRequest) {
       accountBusy = false
       if (tab === 'Account' || tab === 'Dashboard') renderPane()
+  renderGate()
     }
   }
 }
